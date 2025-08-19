@@ -88,14 +88,14 @@ const Layout = ({ children }) => {
         
         {/* 粒子动画层 - 放在毛玻璃上面 */}
         <ParticleCanvas />
-        <Header style={{ 
+        <Header className="header-container" style={{ 
           display: 'flex', 
           alignItems: 'center',
           background: 'rgba(0, 0, 0, 0.8)',
           backdropFilter: 'blur(10px)',
           boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
         }}>
-          <div style={{ 
+          <div className="blog-title" style={{ 
             fontSize: '18px', 
             fontWeight: 'bold', 
             marginRight: '40px',
@@ -109,23 +109,44 @@ const Layout = ({ children }) => {
           }}>
             creatL's Blog
           </div>
-          <Menu
-            theme="dark"
-            mode="horizontal"
-            selectedKeys={[location.pathname]}
-            items={menuItems}
-            onClick={handleMenuClick}
-            style={{ flex: 1, minWidth: 0 }}
-          />
-                    <div style={{ 
-            fontSize: '16px', 
+          <div className="menu-container" style={{ 
+            display: 'flex',
+            alignItems: 'center',
+            flex: 1,
+            minWidth: 0
+          }}>
+            <Menu
+              theme="dark"
+              mode="horizontal"
+              selectedKeys={[location.pathname]}
+              items={menuItems}
+              onClick={handleMenuClick}
+              style={{ flex: 1, minWidth: 0 }}
+            />
+            <div className="desktop-time" style={{ 
+              fontSize: '16px', 
+              color: 'rgba(255, 255, 255, 0.9)',
+              fontFamily: '"Segoe UI", Tahoma, Geneva, Verdana, sans-serif',
+              fontWeight: '500',
+              marginLeft: '16px',
+              whiteSpace: 'nowrap',
+              textShadow: '0 0 10px rgba(255, 255, 255, 0.5)',
+              letterSpacing: '0.5px'
+            }}>
+              {currentTime}
+            </div>
+          </div>
+          <div className="mobile-time" style={{ 
+            fontSize: '12px', 
             color: 'rgba(255, 255, 255, 0.9)',
             fontFamily: '"Segoe UI", Tahoma, Geneva, Verdana, sans-serif',
             fontWeight: '500',
-            marginLeft: 'auto',
-            marginRight: '0',
+            width: '100%',
+            textAlign: 'center',
+            marginTop: '8px',
             textShadow: '0 0 10px rgba(255, 255, 255, 0.5)',
-            letterSpacing: '0.5px'
+            letterSpacing: '0.5px',
+            display: 'none'
           }}>
             {currentTime}
           </div>
