@@ -75,13 +75,6 @@ const ChunithmSongs = () => {
       );
     }
     
-    // 按难度过滤
-    if (difficultyFilter.length > 0) {
-      result = result.filter(song => 
-        song.sheets.some(sheet => difficultyFilter.includes(sheet.difficulty))
-      );
-    }
-    
     // 按版本过滤
     if (versionFilter.length > 0) {
       result = result.filter(song => versionFilter.includes(song.version));
@@ -92,18 +85,30 @@ const ChunithmSongs = () => {
       result = result.filter(song => typeFilter.includes(song.type));
     }
     
-    // 按等级范围过滤
-    if (levelRange[0] > 1 || levelRange[1] < 15.7) {
-      const minLevel = levelRange[0];
-      const maxLevel = levelRange[1];
-      result = result.filter(song => 
-        song.sheets.some(sheet => {
-          // 使用levelValue或internalLevelValue进行数值比较，而不是解析level字符串
+    // 处理难度和等级范围过滤
+    result = result.map(song => {
+      let filteredSheets = song.sheets;
+      
+      // 按难度过滤 - 如果选择了难度，只显示选中的难度
+      if (difficultyFilter.length > 0) {
+        filteredSheets = filteredSheets.filter(sheet => difficultyFilter.includes(sheet.difficulty));
+      }
+      
+      // 按等级范围过滤
+      if (levelRange[0] > 1 || levelRange[1] < 15.7) {
+        const minLevel = levelRange[0];
+        const maxLevel = levelRange[1];
+        filteredSheets = filteredSheets.filter(sheet => {
           const level = sheet.internalLevelValue || sheet.levelValue || parseFloat(sheet.level);
           return !isNaN(level) && level >= minLevel && level <= maxLevel;
-        })
-      );
-    }
+        });
+      }
+      
+      return {
+        ...song,
+        sheets: filteredSheets
+      };
+    }).filter(song => song.sheets.length > 0); // 过滤掉没有符合条件的sheets的歌曲
     
     return result;
   }, [songs, searchText, difficultyFilter, versionFilter, typeFilter, levelRange]);
@@ -523,7 +528,7 @@ const ChunithmSongs = () => {
                   </Tag>
                 )}
                 {(levelRange[0] !== 1 || levelRange[1] !== 15.7) && (
-                  <Tag color="purple" closable={() => setLevelRange([1, 15.7])}>
+                  <Tag color="purple" closable onClose={() => setLevelRange([1, 15.7])}>
                     等级: {levelRange[0]} - {levelRange[1]}
                   </Tag>
                 )}
