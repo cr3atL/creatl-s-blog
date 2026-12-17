@@ -1,4 +1,12 @@
 /* Shared by the personal pages and the song catalog. */
+/* Interpolate the palette once. Text, controls and SVGs inherit the same colors. */
+@property --blog-paper { syntax: "<color>"; inherits: true; initial-value: #fffefb; }
+@property --blog-ink { syntax: "<color>"; inherits: true; initial-value: #282925; }
+@property --blog-muted { syntax: "<color>"; inherits: true; initial-value: #696a65; }
+@property --blog-rule { syntax: "<color>"; inherits: true; initial-value: #e9e6df; }
+@property --blog-link { syntax: "<color>"; inherits: true; initial-value: #067974; }
+@property --blog-hover { syntax: "<color>"; inherits: true; initial-value: #ac4615; }
+
 html:has(.blog-site) {
   --brand-background: #fffefb;
   color-scheme: light;
@@ -122,6 +130,12 @@ html:has(.blog-site[data-mode="dark"]) {
   border-radius: 40% 30% 45% 50%;
 }
 .blog-mode { margin: 0 -8px 0 auto; width: 44px; font-size: 18px; background: none; border: 0; cursor: pointer; }
+.blog-mode .anticon { position: absolute; }
+.blog-site[data-mode="light"] .blog-mode .anticon-sun,
+.blog-site[data-mode="dark"] .blog-mode .anticon-moon {
+  opacity: 0;
+  transform: rotate(-35deg) scale(.65);
+}
 
 @keyframes blog-draw-underline {
   from { clip-path: inset(0 100% 0 0); }
@@ -129,6 +143,14 @@ html:has(.blog-site[data-mode="dark"]) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .blog-site {
+    transition-property: --blog-paper, --blog-ink, --blog-muted, --blog-rule, --blog-link, --blog-hover;
+    transition-duration: var(--motion-slow);
+    transition-timing-function: var(--motion-ease-move);
+  }
+  .blog-mode .anticon {
+    transition: opacity var(--motion-standard) ease, transform var(--motion-slow) var(--motion-ease-enter);
+  }
   .blog-header [aria-current]::after {
     animation: blog-draw-underline var(--motion-standard) var(--motion-ease-enter);
   }

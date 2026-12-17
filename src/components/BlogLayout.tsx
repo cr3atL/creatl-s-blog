@@ -50,7 +50,8 @@ export default function BlogLayout({ children }: { children: ReactNode }) {
         </Link>)}
       </nav>
       <button className="blog-mode" type="button" aria-label={dark ? '切换至浅色' : '切换至深色'} onClick={toggleMode}>
-        {dark ? <SunOutlined aria-hidden="true" /> : <MoonOutlined aria-hidden="true" />}
+        <SunOutlined aria-hidden="true" />
+        <MoonOutlined aria-hidden="true" />
       </button>
     </header>
     <main ref={main} id="main-content" tabIndex={-1} className={active === '/' ? 'blog-main blog-main--home' : 'blog-main'}>
