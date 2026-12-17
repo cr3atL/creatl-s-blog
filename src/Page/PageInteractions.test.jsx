@@ -2,6 +2,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import About from './About';
 import Article from './Article';
+import BreakpointArticle from './BreakpointArticle';
+import wikiHtml from '../../wiki/index.html?raw';
 import Home from './Home';
 import NotFound from './NotFound';
 import Tools from './Tools';
@@ -98,6 +100,7 @@ describe('critical page interactions', () => {
   });
 
   test.each([
+    ['垃圾 vs 垃圾', 'https://cr3atl.github.io/trash-vs-garbage/', 'Trash_vs_Garbage'],
     ['幻想乡巡游 · 东方派对', 'https://cr3atl.github.io/touhou-project-partygame/', 'Touhou_Project_Partygame'],
     ['再来一脚（停更）', 'https://cr3atl.github.io/engine-start-random/', 'Engine_Start_Random'],
     ['赤隼 · Roadster（停更）', 'https://cr3atl.github.io/car-flycontral/roadster.html', 'Car_Flycontral'],
@@ -133,6 +136,47 @@ describe('critical page interactions', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('/');
     expect(trackEvent).toHaveBeenCalledWith('Navigation', 'Click', 'NotFound_ReturnHome');
     expect(screen.getByText('404')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  test('each wiki link has a local entry and keeps its source credit', () => {
+    show(<BreakpointArticle />, '/article/breakpoint');
+    const links = within(screen.getByRole('article')).getAllByRole('link');
+    expect(links.some(a => /\.(wikipedia|wikimedia)\.org$/.test(a.hostname))).toBe(false);
+    const references = links.filter(a => a.pathname === '/creatl-s-blog/wiki/');
+    const mirror = new DOMParser().parseFromString(wikiHtml, 'text/html');
+    expect(references).toHaveLength(70);
+    expect(new Set(references.map(a => a.hash)).size).toBe(70);
+    for (const link of references) {
+      const entry = mirror.getElementById(link.hash.slice(1));
+      expect(entry?.querySelector('h1')?.textContent).toBeTruthy();
+      if (entry.classList.contains('photo')) {
+        expect(entry.querySelector('img')?.alt).toBeTruthy();
+        expect(entry.querySelector('a[href^="https://commons.wikimedia.org/"]')).toBeTruthy();
+      } else {
+        expect(entry.querySelector('p')?.textContent).toBeTruthy();
+        expect(entry.querySelector('a[href^="https://zh.wikipedia.org/w/index.php?oldid="]')).toBeTruthy();
+      }
+    }
+  });
+
+  test('the new article opens from the feed and keeps links, photographs and captions', () => {
+    const { unmount } = show(<Article />, '/article');
+    const link = screen.getByRole('link', { name: /电钻/ });
+    fireEvent.click(link);
+    expect(screen.getByTestId('location')).toHaveTextContent('/article/breakpoint');
+    unmount();
+
+    show(<BreakpointArticle />, '/article/breakpoint');
+    const post = within(screen.getByRole('article'));
+    expect(post.getByRole('heading', { level: 1 })).toHaveTextContent('电钻');
+    expect(post.getByRole('link', { name: '蟒蛇语言' }).hash).toBe('#p694728');
+    expect(post.getByRole('link', { name: '这个傻逼' })).toHaveAttribute('href', '#article-top');
+    expect(post.getAllByRole('blockquote')).toHaveLength(5);
+    expect(post.getAllByRole('img')).toHaveLength(4);
+    for (const image of post.getAllByRole('img')) {
+      expect(image.getAttribute('src')).toMatch(/\.webp$/);
+      expect(image.closest('figure').querySelector('figcaption')).not.toBeEmptyDOMElement();
+    }
   });
 
   test('article still reports unfinished work and records the original event', () => {

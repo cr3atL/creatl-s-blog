@@ -192,7 +192,7 @@ describe('content selector', () => {
 
   test('game folder restores the selected game after leaving and supports direct URLs', async () => {
     setup('/?folder=games&other=keep');
-    expect(within(list()).getAllByRole('link')).toHaveLength(3);
+    expect(within(list()).getAllByRole('link')).toHaveLength(4);
     const roadster = screen.getByRole('link', { name: '赤隼 · Roadster（停更）' });
     userEvent.hover(roadster);
     fireEvent.keyDown(roadster, { key: 'ArrowLeft' });

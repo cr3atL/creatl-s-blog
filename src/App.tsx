@@ -6,6 +6,7 @@ import { getGameById } from './features/song-catalog/config/games';
 import { initGA, trackPageView } from './utils/analytics';
 
 const Article = lazy(() => import('./Page/Article'));
+const BreakpointArticle = lazy(() => import('./Page/BreakpointArticle'));
 const About = lazy(() => import('./Page/About'));
 const Randomssiba = lazy(() => import('./Page/Randomssiba'));
 const NotFound = lazy(() => import('./Page/NotFound'));
@@ -51,6 +52,7 @@ function App() {
           <Route path="/home" element={<Home />} />
           <Route path="/about" element={<About />} />
           <Route path="/article" element={<Article />} />
+          <Route path="/article/breakpoint" element={<BreakpointArticle />} />
           <Route path="/tools" element={<Tools />} />
           <Route path="/games" element={<Games />} />
           <Route path="/songs" element={<SongCatalogRoot />} />

@@ -1,10 +1,21 @@
 import { Button, message } from 'antd';
+import { Link } from 'react-router-dom';
+import { breakpoint } from '../articles/breakpoint';
 import ResponsiveLayout from '../components/ResponsiveLayout';
 import { trackEvent } from '../utils/analytics';
 import '../styles/pages/content-pages.css';
 import '../styles/pages/article.css';
 
-const articles = [{
+type ArticleEntry = {
+  id: string;
+  title: string;
+  summary: string;
+  date: string;
+  path?: string;
+  content?: string[];
+};
+
+const articles: ArticleEntry[] = [breakpoint, {
   id: 'site-brand-refresh', title: '个人站重构：品牌与选曲界面',
   summary: '从 Logo 的奶油白与橙色出发，重新整理首页、音游曲库和工具入口。', date: '2026-10-22',
   content: [
@@ -27,12 +38,13 @@ export default function Article() {
           {articles.map(article => <li key={article.id} className="article-feed__entry" data-motion-section>
             <time dateTime={article.date}>{article.date.replaceAll('-', '.')}</time>
             <div className="article-feed__body">
-              <h2>{article.title}</h2>
+              <h2>{article.path ? <Link to={article.path}>{article.title}</Link> : article.title}</h2>
               <p>{article.summary}</p>
-              {article.content ? <div className="article-feed__content">{article.content.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div> :
+              {article.content && <div className="article-feed__content">{article.content.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>}
+              {!article.path && !article.content &&
                 <span className="article-feed__unfinished">尚未完成，暂无全文</span>}
             </div>
-            {!article.content && <Button onClick={() => {
+            {!article.path && !article.content && <Button onClick={() => {
               trackEvent('Article', 'Click', article.id);
               messageApi.info('这篇还没写完 >_<');
             }} aria-label={`查看进度 ${article.title}`}>查看进度</Button>}

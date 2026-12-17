@@ -9,6 +9,9 @@ export default defineConfig(({ mode }) => {
   return {
     base: '/creatl-s-blog/',
     plugins: [react()],
+    build: {
+      rollupOptions: { input: ['index.html', 'wiki/index.html'] },
+    },
     define: {
       'import.meta.env.VITE_UI_THEME': JSON.stringify(env.VITE_UI_THEME ?? env.REACT_APP_UI_THEME ?? 'creatl-brand'),
       'import.meta.env.VITE_GA_TRACK_ID': JSON.stringify(env.VITE_GA_TRACK_ID ?? env.REACT_APP_GA_TRACK_ID ?? ''),

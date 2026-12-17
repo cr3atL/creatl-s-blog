@@ -1,6 +1,13 @@
 // 首页游戏文件夹与独立游戏页共用的试玩入口。
 const games = [
   {
+    key: 'trash-vs-garbage',
+    title: '垃圾 vs 垃圾',
+    description: '选一边出兵，或者亲自动手。把对面的车轮拆下来，装到自己车上。',
+    path: 'https://cr3atl.github.io/trash-vs-garbage/',
+    analyticsLabel: 'Trash_vs_Garbage',
+  },
+  {
     key: 'touhou-project-partygame',
     title: '幻想乡巡游 · 东方派对',
     description: '东方主题的回合制棋盘游戏，掷骰前进，搭配角色技能争先抵达终点。',
