@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigationType } from 'react-router-dom';
 import { MoonOutlined, SunOutlined } from '@ant-design/icons';
 import usePageMotion from '../motion/usePageMotion';
 import { OrangeMark } from './CallingCardArt';
+import BlogDoodles from './BlogDoodles';
 import '../styles/blog.css';
 
 const links = [
@@ -24,9 +25,10 @@ export default function BlogLayout({ children }: { children: ReactNode }) {
   const navigation = useNavigationType();
   const main = useRef<HTMLElement>(null);
   usePageMotion(main, pathname);
-  const [, section, game] = pathname.split('/');
+  const [, section, detail] = pathname.split('/');
   const active = section === 'home' ? '/' : ['games', 'songs'].includes(section) ? '/tools' : '/' + section;
-  const wide = section === 'songs' && Boolean(game);
+  const wide = section === 'songs' && Boolean(detail);
+  const reading = section === 'article' && Boolean(detail);
 
   useLayoutEffect(() => {
     if (navigation !== 'POP' && !hash) window.scrollTo(0, 0);
@@ -39,6 +41,7 @@ export default function BlogLayout({ children }: { children: ReactNode }) {
 
   return <div className={wide ? 'blog-site blog-site--wide' : 'blog-site'} data-mode={dark ? 'dark' : 'light'}>
     <a className="blog-skip" href="#main-content">跳到正文</a>
+    {!wide && !reading && <BlogDoodles />}
     <header className="blog-header">
       <Link to="/" className="blog-brand" aria-label="creatl 主页"><OrangeMark />creatl</Link>
       <nav aria-label="主导航">

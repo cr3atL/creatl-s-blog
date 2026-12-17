@@ -129,6 +129,16 @@
 .latest-posts li span { text-wrap: balance; }
 .latest-posts li a:hover time { color: inherit; }
 
+@media (prefers-reduced-motion: no-preference) {
+  .calling-card__name svg {
+    animation: blog-draw-underline var(--motion-slow) var(--motion-ease-enter) 150ms backwards;
+  }
+  .latest-posts header a svg {
+    transition: transform var(--motion-standard) var(--motion-ease-enter);
+  }
+  .latest-posts header a:is(:hover, :focus-visible) svg { transform: translateX(3px); }
+}
+
 @media (max-width: 790px) {
   .calling-card { min-height: 365px; padding: 35px 0 43px; }
   .character-sticker__figure { width: 67%; }

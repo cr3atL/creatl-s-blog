@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
-  <title>随笔参考资料 · creatL</title>
+  <title>[随笔参考资料]creatL'sblog</title>
   <link rel="icon" href="%BASE_URL%favicon-clementine.ico">
   <style>
     * { box-sizing: border-box; }
@@ -384,7 +384,7 @@
   <script>
     function updateTitle() {
       const heading = document.getElementById(location.hash.slice(1))?.querySelector('h1');
-      document.title = (heading?.textContent || '随笔参考资料') + ' · creatL';
+      document.title = `[${heading?.textContent || '随笔参考资料'}]creatL'sblog`;
     }
     updateTitle();
     window.addEventListener('hashchange', updateTitle);

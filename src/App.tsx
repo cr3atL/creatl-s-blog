@@ -1,9 +1,10 @@
 import './styles/responsive.css';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react';
 import Home from './Page/Home';
 import { getGameById } from './features/song-catalog/config/games';
 import { initGA, trackPageView } from './utils/analytics';
+import { pageTitle } from './utils/pageTitle';
 
 const Article = lazy(() => import('./Page/Article'));
 const Archive = lazy(() => import('./Page/Archive'));
@@ -23,6 +24,10 @@ const GA_TRACKING_ID = import.meta.env.VITE_GA_TRACK_ID || 'G-XXXXXXXXXX';
 function PageTracker() {
   const location = useLocation();
   const lastTrackedAddress = useRef<string | null>(null);
+
+  useLayoutEffect(() => {
+    document.title = pageTitle(location.pathname, location.search);
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     if (GA_TRACKING_ID && GA_TRACKING_ID !== 'G-XXXXXXXXXX') {

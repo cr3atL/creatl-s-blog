@@ -1,27 +1,31 @@
-import { useEffect } from 'react';
 import Markdown, { type Components } from 'react-markdown';
-import ArticleHeader from '../components/ArticleHeader';
+import ArticleReader from '../components/ArticleReader';
 import { breakpoint, markdown } from '../articles/breakpoint';
+import { lookupReference } from '../articles/breakpoint/references';
 import ResponsiveLayout from '../components/ResponsiveLayout';
-import '../styles/pages/content-pages.css';
-import '../styles/pages/article.css';
 
 const photos = import.meta.glob<string>('../articles/breakpoint/*.webp', {
   eager: true, import: 'default',
 });
+// Reserve space before lazy images load so the reading position stays stable.
+const photoHeights: Record<string, number> = {
+  'upstairs.webp': 746, 'python.webp': 700, 'episode-48.webp': 840, 'donkey.webp': 746,
+};
 
 const components: Components = {
   a({ href, children }) {
     if (href === './index.md') return <a href="#article-top">{children}</a>;
-    return <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
+    const reference = href?.match(/^https:\/\/cr3atl\.github\.io\/creatl-s-blog\/wiki\/#([\w-]+)$/i)?.[1];
+    return <a href={href} data-reference={reference} target="_blank" rel="noopener noreferrer">{children}</a>;
   },
   p({ node, children }) {
     const image = node?.children[0];
     if (node?.children.length === 1 && image?.type === 'element' && image.tagName === 'img') {
       const { src, alt, title } = image.properties;
-      const url = photos['../articles/breakpoint/' + String(src).replace(/^\.\//, '')];
+      const file = String(src).replace(/^\.\//, '');
+      const url = photos['../articles/breakpoint/' + file];
       return <figure>
-        <img src={url} alt={String(alt)} loading="lazy" decoding="async" />
+        <img src={url} alt={String(alt)} width={1120} height={photoHeights[file]} loading="lazy" decoding="async" />
         {title && <figcaption>{String(title)}</figcaption>}
       </figure>;
     }
@@ -30,16 +34,9 @@ const components: Components = {
 };
 
 export default function BreakpointArticle() {
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = breakpoint.title + " · creatL";
-    return () => { document.title = previousTitle; };
-  }, []);
-
   return <ResponsiveLayout blog>
-    <article className="content-page content-page--narrow article-reader" id="article-top" lang="zh-CN">
-      <ArticleHeader date={breakpoint.date} />
+    <ArticleReader date={breakpoint.date} initialReference="p1396233" lookup={lookupReference}>
       <Markdown components={components} skipHtml>{markdown}</Markdown>
-    </article>
+    </ArticleReader>
   </ResponsiveLayout>;
 }

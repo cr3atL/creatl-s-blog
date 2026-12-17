@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import App from './App';
 import { trackPageView } from './utils/analytics';
 import { StrictMode } from 'react';
+import { breakpoint } from './articles/breakpoint';
 
 vi.hoisted(() => {
   vi.stubEnv('VITE_GA_TRACK_ID', 'G-TEST');
@@ -61,16 +62,16 @@ vi.mock('./Page/Randomssiba', () => ({ default: () => <div>random-image-page</di
 vi.mock('./Page/NotFound', () => ({ default: () => <div>not-found-page</div> }));
 
 const routeCases = [
-  ['/', 'home-page'],
-  ['/home', 'home-page'],
-  ['/about', 'about-page'],
-  ['/article', 'article-page'],
-  ['/archive', 'archive-page'],
-  ['/tools', 'tools-page'],
-  ['/games', 'games-page'],
-  ['/randomssiba', 'random-image-page'],
-  ['/race-signon', 'not-found-page'],
-  ['/missing-route', 'not-found-page'],
+  ['/', 'home-page', '主页'],
+  ['/home', 'home-page', '主页'],
+  ['/about', 'about-page', '关于'],
+  ['/article', 'article-page', '文章'],
+  ['/archive', 'archive-page', '归档'],
+  ['/tools', 'tools-page', '工具'],
+  ['/games', 'games-page', '游戏'],
+  ['/randomssiba', 'random-image-page', '随机兔子图片'],
+  ['/race-signon', 'not-found-page', '404'],
+  ['/missing-route', 'not-found-page', '404'],
 ];
 
 describe('application routes', () => {
@@ -92,12 +93,33 @@ describe('application routes', () => {
     render(<StrictMode><App /></StrictMode>);
     expect(trackPageView).toHaveBeenCalledTimes(1);
   });
-  test.each(routeCases)('renders %s', async (path, expectedPage) => {
+  test.each(routeCases)('renders %s with its browser title', async (path, expectedPage, name) => {
     window.history.pushState({}, '', `/creatl-s-blog${path}`);
+    mockLocation = { pathname: path, search: '' };
 
     render(<App />);
 
     expect(await screen.findByText(expectedPage)).toBeInTheDocument();
+    expect(document.title).toBe(`[${name}]creatL'sblog`);
+  });
+
+  test('updates the title when navigating between posts, legacy folders and game catalogs', () => {
+    window.history.pushState({}, '', '/creatl-s-blog/');
+    const { rerender } = render(<App />);
+    for (const [pathname, search, name] of [
+      [breakpoint.path, '', breakpoint.title],
+      ['/article/unknown', '', '404'],
+      ['/', '?folder=catalog', '音游曲库'],
+      ['/songs/maimai', '?search=foo', 'MAIMAI DX'],
+      ['/songs/chunithm/', '', 'CHUNITHM'],
+      ['/songs/sdvx', '', 'SOUND VOLTEX EG'],
+      ['/songs', '', '音游曲库'],
+      ['/', '', '主页'],
+    ]) {
+      mockLocation = { pathname, search };
+      rerender(<App />);
+      expect(document.title).toBe(`[${name}]creatL'sblog`);
+    }
   });
 
   test('preserves the GitHub Pages basename', () => {

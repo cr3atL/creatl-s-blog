@@ -3,6 +3,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import About from './About';
 import Article from './Article';
 import BreakpointArticle from './BreakpointArticle';
+import { lookupReference } from '../articles/breakpoint/references';
 import wikiHtml from '../../wiki/index.html?raw';
 import Home from './Home';
 import DirectoryHome from './DirectoryHome';
@@ -158,6 +159,11 @@ describe('critical page interactions', () => {
     for (const link of references) {
       const entry = mirror.getElementById(link.hash.slice(1));
       expect(entry?.querySelector('h1')?.textContent).toBeTruthy();
+      expect(link.dataset.reference).toBe(entry.id);
+      expect(lookupReference(entry.id)).toEqual({
+        title: entry.querySelector('h1').textContent.trim(),
+        text: entry.querySelector('p')?.textContent.trim() || entry.querySelector('img').alt,
+      });
       if (entry.classList.contains('photo')) {
         expect(entry.querySelector('img')?.alt).toBeTruthy();
         expect(entry.querySelector('a[href^="https://commons.wikimedia.org/"]')).toBeTruthy();
@@ -166,6 +172,38 @@ describe('critical page interactions', () => {
         expect(entry.querySelector('a[href^="https://zh.wikipedia.org/w/index.php?oldid="]')).toBeTruthy();
       }
     }
+  });
+
+  test('wide readers can preview and dismiss references without changing the original links', ({ onTestFinished }) => {
+    const viewport = Object.assign(new EventTarget(), { matches: true });
+    vi.stubGlobal('matchMedia', () => viewport);
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    onTestFinished(() => vi.unstubAllGlobals());
+    show(<BreakpointArticle />, '/article/breakpoint');
+    const article = within(screen.getByRole('article'));
+    const geology = article.getByRole('link', { name: '地质学' });
+    const park = article.getByRole('link', { name: '公园' });
+    const note = () => screen.queryByRole('complementary', { name: '词条旁注' });
+    expect(note()).toHaveTextContent('我的世界');
+    fireEvent.mouseOver(geology);
+    expect(geology).toHaveAccessibleDescription(/盗墓笔记/);
+    expect(within(note()).getByRole('link')).toHaveAttribute('href', geology.href);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(note()).toBeNull();
+    expect(geology).not.toHaveAttribute('aria-describedby');
+    fireEvent.focus(park);
+    expect(note()).toHaveTextContent('侏罗纪公园');
+    const python = article.getByRole('link', { name: '球蟒' });
+    fireEvent.mouseOver(python);
+    expect(within(note()).getByRole('heading')).toHaveTextContent('球蟒');
+    expect(within(note()).queryByText('球蟒', { selector: 'span' })).toBeNull();
+    expect(park).not.toHaveAttribute('aria-describedby');
+    viewport.matches = false;
+    fireEvent(viewport, new Event('change'));
+    fireEvent.mouseOver(geology);
+    expect(note()).toBeNull();
+    expect(python).not.toHaveAttribute('aria-describedby');
+    expect(geology).toHaveAttribute('target', '_blank');
   });
 
   test('the new article opens from the feed and keeps links, photographs and captions', () => {
