@@ -3,7 +3,11 @@ import App from './App';
 import { trackPageView } from './utils/analytics';
 import { StrictMode } from 'react';
 
-vi.hoisted(() => { vi.stubEnv('VITE_GA_TRACK_ID', 'G-TEST'); });
+vi.hoisted(() => {
+  vi.stubEnv('VITE_GA_TRACK_ID', 'G-TEST');
+  // Vitest serves tests from / while the deployed app lives in a subdirectory.
+  vi.stubEnv('BASE_URL', '/creatl-s-blog/');
+});
 
 let mockRouterBasename;
 let mockLocation = { pathname: '/', search: '' };
@@ -50,6 +54,7 @@ vi.mock('./utils/analytics', () => ({
 vi.mock('./Page/Home', () => ({ default: () => <div>home-page</div> }));
 vi.mock('./Page/About', () => ({ default: () => <div>about-page</div> }));
 vi.mock('./Page/Article', () => ({ default: () => <div>article-page</div> }));
+vi.mock('./Page/Archive', () => ({ default: () => <div>archive-page</div> }));
 vi.mock('./Page/Tools', () => ({ default: () => <div>tools-page</div> }));
 vi.mock('./Page/Games', () => ({ default: () => <div>games-page</div> }));
 vi.mock('./Page/Randomssiba', () => ({ default: () => <div>random-image-page</div> }));
@@ -60,6 +65,7 @@ const routeCases = [
   ['/home', 'home-page'],
   ['/about', 'about-page'],
   ['/article', 'article-page'],
+  ['/archive', 'archive-page'],
   ['/tools', 'tools-page'],
   ['/games', 'games-page'],
   ['/randomssiba', 'random-image-page'],
@@ -99,6 +105,6 @@ describe('application routes', () => {
 
     render(<App />);
 
-    expect(mockRouterBasename).toBe('/creatl-s-blog');
+    expect(mockRouterBasename).toBe('/creatl-s-blog/');
   });
 });

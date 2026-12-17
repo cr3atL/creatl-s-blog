@@ -5,12 +5,14 @@ import Article from './Article';
 import BreakpointArticle from './BreakpointArticle';
 import wikiHtml from '../../wiki/index.html?raw';
 import Home from './Home';
+import DirectoryHome from './DirectoryHome';
 import NotFound from './NotFound';
 import Tools from './Tools';
 import Games from './Games';
 import { trackEvent } from '../utils/analytics';
 import socialLinks from '../data/socialLinks';
 import archiveLogs from '../data/archiveLogs';
+import { articles } from '../data/articles';
 
 const mockMessageInfo = vi.hoisted(() => vi.fn());
 vi.mock('../components/ResponsiveLayout', () => ({ default: ({ children }) => <>{children}</> }));
@@ -36,15 +38,20 @@ describe('critical page interactions', () => {
     document.documentElement.dataset.uiTheme = 'creatl-brand';
   });
 
-  test('the common home content remains available with the legacy theme parameter', () => {
+  test('the common home content remains available with the legacy theme parameter', async () => {
     document.documentElement.dataset.uiTheme = 'legacy';
     show(<Home />);
-    expect(screen.getByRole('heading', { name: '桔子酱 / creatL' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '桔子酱 / creatL' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /音游曲库/ })).toBeInTheDocument();
   });
 
-  test('home tool directory preserves destinations and analytics', () => {
-    show(<Home />);
+  test('old folder links still open the right section', async () => {
+    show(<Home />, '/?folder=catalog');
+    expect(await screen.findByRole('list', {name: '音游曲库'})).toBeInTheDocument();
+  });
+
+  test('legacy tool directory preserves destinations and analytics', () => {
+    show(<DirectoryHome />);
     fireEvent.click(screen.getByRole('button', { name: /小工具/ }));
     const list = screen.getByRole('list', { name: '小工具' });
     expect(within(list).getByRole('link', { name: /随机兔子图片/ })).toHaveAttribute('href', '/randomssiba');
@@ -55,7 +62,7 @@ describe('critical page interactions', () => {
   });
 
   test('home catalog directory preserves all game destinations', () => {
-    show(<Home />);
+    show(<DirectoryHome />);
     fireEvent.click(screen.getByRole('button', { name: /音游曲库/ }));
     for (const [name, path] of [['maimai DX', 'maimai'], ['CHUNITHM', 'chunithm'], ['SOUND VOLTEX', 'sdvx']]) {
       expect(screen.getByRole('link', { name: new RegExp(name) })).toHaveAttribute('href', '/songs/' + path);
@@ -63,7 +70,7 @@ describe('critical page interactions', () => {
   });
 
   test('home social links preserve every account and analytics event', () => {
-    show(<Home />);
+    show(<DirectoryHome />);
     for (const link of socialLinks) {
       fireEvent.click(screen.getByRole('button', { name: link.label, exact: true }));
       expect(trackEvent).toHaveBeenCalledWith('Social_Media', 'Click', link.platform);
@@ -72,7 +79,7 @@ describe('critical page interactions', () => {
   });
 
   test('home shows original logo, current updates and writing destination', () => {
-    show(<Home />);
+    show(<DirectoryHome />);
     expect(screen.getByRole('img', { name: 'creatL' })).toBeInTheDocument();
     const updates = screen.getByRole('list', { name: '最近更新' });
     expect(within(updates).getAllByRole('listitem')).toHaveLength(archiveLogs.length);
@@ -83,7 +90,7 @@ describe('critical page interactions', () => {
   });
 
   test('home directory has five real entries and no invented status', () => {
-    show(<Home />);
+    show(<DirectoryHome />);
     expect(within(screen.getByRole('list', { name: '主目录' })).getAllByRole('listitem')).toHaveLength(5);
     expect(screen.queryByText('READY')).not.toBeInTheDocument();
     expect(screen.queryByText('STANDBY')).not.toBeInTheDocument();
@@ -105,7 +112,7 @@ describe('critical page interactions', () => {
     ['再来一脚（停更）', 'https://cr3atl.github.io/engine-start-random/', 'Engine_Start_Random'],
     ['赤隼 · Roadster（停更）', 'https://cr3atl.github.io/car-flycontral/roadster.html', 'Car_Flycontral'],
   ])('game folder exposes %s as a playable external game without navigating away', (name, url, label) => {
-    const home = show(<Home />);
+    const home = show(<DirectoryHome />);
     fireEvent.click(screen.getByRole('button', { name: '游戏', exact: true }));
     const game = screen.getByRole('link', { name, exact: true });
     expect(game).toHaveAttribute('href', url);
@@ -119,7 +126,9 @@ describe('critical page interactions', () => {
     expect(screen.queryByRole('link', { name: new RegExp(name) })).not.toBeInTheDocument();
     tools.unmount();
     show(<Games />, '/games');
-    expect(screen.getByRole('heading', { name: '游戏', exact: true })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '作品' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '游戏' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: '工具' })).toHaveAttribute('href', '/tools');
     expect(screen.queryByRole('region', { name: '内容目录' })).not.toBeInTheDocument();
     const pageGame = screen.getByRole('link', { name: new RegExp(name) });
     expect(pageGame).toHaveAttribute('href', url);
@@ -179,26 +188,48 @@ describe('critical page interactions', () => {
     }
   });
 
-  test('article still reports unfinished work and records the original event', () => {
+  test('a draft reports its progress and records the original event', ({ onTestFinished }) => {
+    const draft = { id: 'test-draft', title: '测试草稿', summary: '草稿摘要', date: '2026-12-17' };
+    articles.push(draft);
+    onTestFinished(() => { articles.pop(); });
     show(<Article />);
     expect(screen.getByText('尚未完成，暂无全文')).toBeInTheDocument();
-    expect(screen.getByText('随手写一点入门体验和个人理解。')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /查看进度 Osu!mania 怎么玩/ }));
+    expect(screen.getByText(draft.summary)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '查看进度 测试草稿' }));
     expect(mockMessageInfo).toHaveBeenCalledWith('这篇还没写完 >_<');
-    expect(trackEvent).toHaveBeenCalledWith('Article', 'Click', 'osu-mania-how-to-play');
+    expect(trackEvent).toHaveBeenCalledWith('Article', 'Click', draft.id);
   });
 
-  test('about preserves avatar and every real social account without duplicate links', () => {
+  test('about links to the blog source, tools and games', () => {
+    show(<About />, '/about');
+    expect(screen.getByRole('heading', { level: 1, name: '关于本站' })).toBeInTheDocument();
+    const source = screen.getByRole('link', { name: '查看源码' });
+    expect(source).toHaveAttribute('href', 'https://github.com/cr3atL/creatl-s-blog');
+    expect(source).toHaveAttribute('rel', 'noopener noreferrer');
+    fireEvent.click(screen.getByRole('link', { name: '工具' }));
+    expect(screen.getByTestId('location')).toHaveTextContent('/tools');
+    fireEvent.click(screen.getByRole('link', { name: '游戏' }));
+    expect(screen.getByTestId('location')).toHaveTextContent('/games');
+  });
+
+  test('about explains copyright and republication separately from third-party material', () => {
     show(<About />);
-    expect(screen.getByAltText('creatL 头像')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /版权.*转载/ })).toBeInTheDocument();
+    const license = screen.getByRole('link', { name: 'CC BY 4.0' });
+    expect(license).toHaveAttribute('href', 'https://creativecommons.org/licenses/by/4.0/deed.zh-hans');
+    expect(license).toHaveAttribute('rel', 'license');
+    expect(screen.getByText(/原文链接/)).toBeInTheDocument();
+    expect(screen.getByText(/第三方配图/)).toHaveTextContent(/配图.*授权/);
+  });
+
+  test('about omits the personal profile, social accounts and design reference', () => {
+    show(<About />);
+    expect(screen.queryByRole('img', { name: /头像/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/2007 年出生|浙江人|cubk\.cn/)).not.toBeInTheDocument();
+    const destinations = screen.getAllByRole('link').map(link => link.getAttribute('href'));
     for (const link of socialLinks) {
-      const contact = screen.getByRole('link', { name: new RegExp(link.label.replace(/[!]/g, '\\!')) });
-      expect(contact).toHaveAttribute('href', link.url);
-      fireEvent.click(contact);
-      expect(trackEvent).toHaveBeenCalledWith('Social_Media', 'Click', link.platform);
-      expect(window.open).toHaveBeenCalledWith(link.url, '_blank', 'noopener,noreferrer');
+      expect(destinations).not.toContain(link.url);
     }
-    expect(screen.getAllByRole('link')).toHaveLength(socialLinks.length);
   });
 
 });

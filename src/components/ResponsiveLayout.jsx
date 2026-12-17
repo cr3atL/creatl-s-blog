@@ -1,5 +1,9 @@
-import Layout from './Layout';
+import { lazy } from 'react';
+import BlogLayout from './BlogLayout';
 
-export default function ResponsiveLayout({ children }) {
+const Layout = lazy(() => import('./Layout'));
+
+export default function ResponsiveLayout({ children, blog = false }) {
+  if (blog) return <BlogLayout>{children}</BlogLayout>;
   return <Layout>{children}</Layout>;
 }

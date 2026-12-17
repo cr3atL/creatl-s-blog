@@ -181,10 +181,13 @@ function Selection() {
 test('selection moves one visible window, cancels on native scroll, and never animates individual rows', () => {
   const { unmount } = render(<StrictMode><Selection /></StrictMode>);
   const list = screen.getByRole('listbox');
+  // The first four steps move the highlight within the pinned first page.
+  for (let i = 0; i < 4; i++) fireEvent.keyDown(list, { key: 'ArrowDown' });
+  expect(recordings.some(record => record.node.classList.contains('song-selection__window'))).toBe(false);
   fireEvent.keyDown(list, { key: 'ArrowDown' });
   const movement = recordings.find((record) => record.node.classList.contains('song-selection__window'))!;
   expect(movement.options.duration).toBe(motion.duration.fast);
-  fireEvent.scroll(list, { target: { scrollTop: 48 } });
+  fireEvent.scroll(list, { target: { scrollTop: 5 * 48 } });
   expect(movement.cancel).not.toHaveBeenCalled();
   const count = recordings.length;
   fireEvent.scroll(list, { target: { scrollTop: 480 } });

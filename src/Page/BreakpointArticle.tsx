@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import Markdown, { type Components } from 'react-markdown';
-import { Link } from 'react-router-dom';
+import ArticleHeader from '../components/ArticleHeader';
 import { breakpoint, markdown } from '../articles/breakpoint';
 import ResponsiveLayout from '../components/ResponsiveLayout';
 import '../styles/pages/content-pages.css';
@@ -36,12 +36,9 @@ export default function BreakpointArticle() {
     return () => { document.title = previousTitle; };
   }, []);
 
-  return <ResponsiveLayout>
+  return <ResponsiveLayout blog>
     <article className="content-page content-page--narrow article-reader" id="article-top" lang="zh-CN">
-      <header>
-        <Link to="/article">← 文章与记录</Link>
-        <time dateTime={breakpoint.date}>{breakpoint.date.replaceAll('-', '.')}</time>
-      </header>
+      <ArticleHeader date={breakpoint.date} />
       <Markdown components={components} skipHtml>{markdown}</Markdown>
     </article>
   </ResponsiveLayout>;

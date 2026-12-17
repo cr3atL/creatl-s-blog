@@ -3,9 +3,9 @@ import type { Game, GameId } from '../types';
 // Each game entry exposes the CDN endpoint, display label, icon asset,
 // accent-free filter configuration and sheet normalization hints.
 
-import maimaiDxIcon from '../../../icons/maimai-dx.jpg';
-import chunithmIcon from '../../../icons/chunithm.jpg';
-import sdvxExceedGearIcon from '../../../icons/sdvx-exceed-gear.jpg';
+import maimaiDxIcon from '../../../icons/maimai-magical-logo.png';
+import chunithmIcon from '../../../icons/chunithm-mate-plus-logo.png';
+import sdvxExceedGearIcon from '../../../icons/sdvx-eg-logo.png';
 
 const COMMON_FIELDS = {
   song: {
@@ -113,8 +113,8 @@ const games: Game[] = [
     label: 'MAIMAI DX',
     path: '/songs/maimai',
     icon: maimaiDxIcon,
-    iconSource: 'SEGA Fave Store — maimai deluxe official fanbook',
-    iconUrl: 'https://segafavestore.jp/products/maimaidx_officialfanbook',
+    iconSource: 'SEGA · maimai でらっくす MAGiCAL',
+    iconUrl: 'https://maimai.sega.jp/storage/root/logo.png',
     dataSource: 'https://dp4p6x0xfi5o9.cloudfront.net/maimai',
     shortDescription: 'maimai deluxe 曲目与谱面索引。',
     sortOptions: buildSortOptions('maimai'),
@@ -130,8 +130,8 @@ const games: Game[] = [
     label: 'CHUNITHM',
     path: '/songs/chunithm',
     icon: chunithmIcon,
-    iconSource: 'Yamaha MEH — CHUNITHM piano concert',
-    iconUrl: 'https://www.yamaha-meh.co.jp/business/event/sega-chunithm/',
+    iconSource: 'SEGA · CHUNITHM Mate Plus',
+    iconUrl: 'https://chunithm.sega.jp/$site/components/chuniNavi/logo.png',
     dataSource: 'https://dp4p6x0xfi5o9.cloudfront.net/chunithm',
     shortDescription: 'CHUNITHM 曲目与谱面索引。',
     sortOptions: buildSortOptions('chunithm'),
@@ -146,8 +146,8 @@ const games: Game[] = [
     label: 'SOUND VOLTEX EG',
     path: '/songs/sdvx',
     icon: sdvxExceedGearIcon,
-    iconSource: 'SteamGridDB — Sound Voltex Exceed Gear',
-    iconUrl: 'https://www.steamgriddb.com/game/5363674/icons',
+    iconSource: 'KONAMI · SOUND VOLTEX EXCEED GEAR',
+    iconUrl: 'https://eacache.s.konaminet.jp/game/sdvx/vi/images/menu/logo.png',
     dataSource: 'https://dp4p6x0xfi5o9.cloudfront.net/sdvx',
     shortDescription: 'SOUND VOLTEX EXCEED GEAR 曲目与谱面索引。',
     sortOptions: buildSortOptions('sdvx'),

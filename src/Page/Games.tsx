@@ -1,13 +1,14 @@
 import ResponsiveLayout from '../components/ResponsiveLayout';
+import WorksHeader from '../components/WorksHeader';
 import games from '../data/games';
 import { trackEvent } from '../utils/analytics';
 import '../styles/pages/content-pages.css';
 import '../styles/pages/tools.css';
 
 export default function Games() {
-  return <ResponsiveLayout>
+  return <ResponsiveLayout blog>
     <div className="content-page games-page">
-      <h1 data-motion-section>游戏</h1>
+      <WorksHeader />
       <ul className="tools-list" data-motion-section>
         {games.map(game => <li key={game.key}>
           <a href={game.path} className="tool-entry" target="_blank" rel="noopener noreferrer"

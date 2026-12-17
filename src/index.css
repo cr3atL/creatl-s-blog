@@ -1,9 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap');
 @import './styles/tokens.css';
 @import './styles/page.css';
 @import './styles/antd-theme.css';
 @import './styles/atmosphere.css';
-@import './styles/pages/home.css';
 @import './styles/pages/tools.css';
 @import './styles/pages/article.css';
 @import './styles/pages/about.css';

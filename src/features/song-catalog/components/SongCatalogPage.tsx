@@ -325,8 +325,8 @@ const SongCatalogPage = ({ game }: { game: Game }) => {
   );
 
   return (
-    <ResponsiveLayout>
-      <div className="page-container page-container--medium song-catalog-page">
+    <ResponsiveLayout blog>
+      <div className="song-catalog-page">
         <header className="song-catalog-page__header" data-motion-section>
           <button
             type="button"
@@ -334,15 +334,13 @@ const SongCatalogPage = ({ game }: { game: Game }) => {
             onClick={handleBack}
             aria-label="返回曲库"
           >
-            ◀ 曲库
+            <span aria-hidden="true">←</span> 曲库
           </button>
-          <div className="song-catalog-page__heading">
-            <h1 className="song-catalog-page__title">{game.label}</h1>
-          </div>
+          <h1 className="song-catalog-page__title">{game.label}</h1>
         </header>
 
         {loading && (
-          <p ref={statusRef} className="song-catalog-page__status" data-motion-section>正在加载 {game.label}...</p>
+          <p ref={statusRef} className="song-catalog-page__status" role="status" data-motion-section>正在加载 {game.label}…</p>
         )}
         {error && (
           <div ref={statusRef} className="song-catalog-page__status song-catalog-page__status--error" data-motion-section>
@@ -432,7 +430,7 @@ const SongCatalogPage = ({ game }: { game: Game }) => {
         )}
 
         <footer className="song-catalog-page__sources" aria-label="数据来源" data-motion-section>
-          <a href={`${game.dataSource}/data.json`} target="_blank" rel="noreferrer">数据：cloudfront CDN (arcade-songs mirror)</a>
+          <a href={`${game.dataSource}/data.json`} target="_blank" rel="noreferrer">arcade-songs 镜像 ↗</a>
           <span>
             {data
               ? `${filteredSongs.length} / ${data.songs.length} 首歌曲`

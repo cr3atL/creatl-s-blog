@@ -6,6 +6,8 @@ import { getGameById } from './features/song-catalog/config/games';
 import { initGA, trackPageView } from './utils/analytics';
 
 const Article = lazy(() => import('./Page/Article'));
+const Archive = lazy(() => import('./Page/Archive'));
+const Note = lazy(() => import('./Page/Note'));
 const BreakpointArticle = lazy(() => import('./Page/BreakpointArticle'));
 const About = lazy(() => import('./Page/About'));
 const Randomssiba = lazy(() => import('./Page/Randomssiba'));
@@ -44,7 +46,7 @@ function App() {
   }, []);
 
   return (
-    <Router basename="/creatl-s-blog">
+    <Router basename={import.meta.env.BASE_URL}>
       <PageTracker />
       <Suspense fallback={<div className="route-loading" role="status">正在加载页面…</div>}>
         <Routes>
@@ -53,6 +55,8 @@ function App() {
           <Route path="/about" element={<About />} />
           <Route path="/article" element={<Article />} />
           <Route path="/article/breakpoint" element={<BreakpointArticle />} />
+          <Route path="/article/:slug" element={<Note />} />
+          <Route path="/archive" element={<Archive />} />
           <Route path="/tools" element={<Tools />} />
           <Route path="/games" element={<Games />} />
           <Route path="/songs" element={<SongCatalogRoot />} />

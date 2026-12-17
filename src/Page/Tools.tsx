@@ -1,14 +1,15 @@
 import { Link } from 'react-router-dom';
 import ResponsiveLayout from '../components/ResponsiveLayout';
+import WorksHeader from '../components/WorksHeader';
 import { trackEvent } from '../utils/analytics';
 import tools from '../data/tools';
 import '../styles/pages/content-pages.css';
 import '../styles/pages/tools.css';
 
 export default function Tools() {
-  return <ResponsiveLayout>
+  return <ResponsiveLayout blog>
     <div className="content-page tools-page">
-      <h1 data-motion-section>小工具</h1>
+      <WorksHeader />
       <ul className="tools-list" data-motion-section>
         {tools.map(tool => <li key={tool.key}>
           <Link to={tool.path} className="tool-entry" onClick={() => {

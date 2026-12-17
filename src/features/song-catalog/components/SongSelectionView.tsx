@@ -10,6 +10,14 @@ import useWheelSelection from '../../../hooks/useWheelSelection';
 
 export const SELECTION_ROW_HEIGHT = 48;
 const OVERSCAN = 4;
+
+// Each scroll step still selects one chart. Pin the first and last pages to
+// their respective edges instead of filling half the viewport with padding.
+function contentTop(top: number, height: number, count: number) {
+  const centerOffset = (height - SELECTION_ROW_HEIGHT) / 2;
+  return Math.max(0, Math.min(top - centerOffset, count * SELECTION_ROW_HEIGHT - height));
+}
+
 interface Props {
   sheets: CatalogSheet[];
   gameId: string;
@@ -42,7 +50,9 @@ export default function SongSelectionView({ sheets, gameId, selectedKey, onSelec
   }, [sheets, gameId]);
   const selectedIndex = indices.get(selectedKey || '') ?? 0;
   const selected = sheets[selectedIndex];
+  const hasSelection = Boolean(selected);
   const padding = Math.max(0, (viewport.height - SELECTION_ROW_HEIGHT) / 2);
+  const rowOffset = viewport.top - contentTop(viewport.top, viewport.height, sheets.length);
   const center = Math.max(0, Math.min(sheets.length - 1, Math.round(viewport.top / SELECTION_ROW_HEIGHT)));
   const radius = Math.ceil(viewport.height / SELECTION_ROW_HEIGHT / 2) + OVERSCAN;
   const start = Math.max(0, center - radius);
@@ -61,7 +71,7 @@ export default function SongSelectionView({ sheets, gameId, selectedKey, onSelec
     const observer = new ResizeObserver(measure);
     observer.observe(list);
     return () => observer.disconnect();
-  }, []);
+  }, [hasSelection]);
 
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -76,7 +86,9 @@ export default function SongSelectionView({ sheets, gameId, selectedKey, onSelec
     previousSheets.current = sheets;
     if (lastScrolledKey.current === selectedKey) return;
     const top = selectedIndex * SELECTION_ROW_HEIGHT;
-    const distance = Math.max(-SELECTION_ROW_HEIGHT, Math.min(SELECTION_ROW_HEIGHT, top - list.scrollTop + translation));
+    const delta = contentTop(top, viewport.height, sheets.length)
+      - contentTop(list.scrollTop, viewport.height, sheets.length);
+    const distance = Math.max(-SELECTION_ROW_HEIGHT, Math.min(SELECTION_ROW_HEIGHT, delta + translation));
     list.scrollTop = top;
     setViewport((current) => current.top === top ? current : { ...current, top });
     if (!reducedMotion && distance !== 0) {
@@ -85,7 +97,7 @@ export default function SongSelectionView({ sheets, gameId, selectedKey, onSelec
           duration: motion.duration.fast, easing: motion.easing.move,
         });
     }
-  }, [selectedKey, selectedIndex, sheets, reducedMotion]);
+  }, [selectedKey, selectedIndex, sheets, reducedMotion, viewport.height]);
   useLayoutEffect(() => () => { movement.current?.cancel(); }, []);
 
   const choose = (index: number) => {
@@ -121,8 +133,9 @@ export default function SongSelectionView({ sheets, gameId, selectedKey, onSelec
           }} />
       </div>
       <div className="song-selection__browse">
-        <div className="song-selection__position" aria-live="polite">{selectedIndex + 1} / {sheets.length}</div>
+        <div className="song-selection__position" aria-live="polite">{(selectedIndex + 1).toLocaleString('zh-CN')} / {sheets.length.toLocaleString('zh-CN')}</div>
         <div ref={listRef} className="song-selection__list" role="listbox" tabIndex={0}
+          style={{ maxHeight: sheets.length * SELECTION_ROW_HEIGHT }}
           aria-label="选曲列表" aria-activedescendant={`${listId}-${selectedIndex}`}
           onKeyDown={handleKeyDown}
           onScroll={(event) => {
@@ -144,7 +157,7 @@ export default function SongSelectionView({ sheets, gameId, selectedKey, onSelec
                 <div key={keys[index]} id={`${listId}-${index}`} role="option"
                   aria-selected={index === selectedIndex} aria-setsize={sheets.length} aria-posinset={index + 1}
                   className={`song-selection__slot${index === selectedIndex ? ' is-selected' : ''}`}
-                  style={{ top: padding + index * SELECTION_ROW_HEIGHT }}
+                  style={{ top: rowOffset + index * SELECTION_ROW_HEIGHT }}
                   onClick={() => { choose(index); listRef.current?.focus(); onOpen(sheet); }}>
                   <div className="song-selection__row">
                     <span className="song-selection__marker" aria-hidden="true">{index === selectedIndex ? '›' : ''}</span>

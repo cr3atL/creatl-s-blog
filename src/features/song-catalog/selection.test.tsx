@@ -70,6 +70,21 @@ test('a large catalog has a bounded window and keeps the active option mounted t
   expect(list).toHaveFocus();
 });
 
+test('selection starts flush at the top, centers during browsing and ends flush at the bottom', () => {
+  render(<Selection />);
+  const list = screen.getByRole('listbox');
+  const y = () => parseFloat(within(list).getByRole('option', { selected: true }).style.top) - list.scrollTop;
+  expect(y()).toBe(0);
+  fireEvent.keyDown(list, { key: 'ArrowDown' });
+  expect(y()).toBe(48);
+  fireEvent.scroll(list, { target: { scrollTop: 48 * 100 } });
+  expect(y()).toBe((432 - 48) / 2);
+  fireEvent.keyDown(list, { key: 'End' });
+  expect(y()).toBe(432 - 48);
+  fireEvent.keyDown(list, { key: 'Home' });
+  expect(y()).toBe(0);
+});
+
 test('native scrolling updates preview and active option without rendering the full pool', () => {
   render(<Selection />);
   const list = screen.getByRole('listbox');
@@ -139,6 +154,14 @@ test('selection identity survives sorting and Tab leaves the list', () => {
   expect(within(screen.getByRole('listbox')).getByRole('option', { selected: true })).toHaveAttribute('aria-posinset', String(sheets.length - 1));
   userEvent.tab();
   expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+});
+
+test('switching songs cannot leave a previous cover visible while the next image loads', () => {
+  const { rerender } = render(<SongCover src="one.png" />);
+  const previous = document.querySelector('img');
+  rerender(<SongCover src="two.png" />);
+  expect(previous).not.toBeInTheDocument();
+  expect(document.querySelector('img')).toHaveAttribute('src', 'two.png');
 });
 
 test('broken covers show a fallback and recover when the selected image changes', () => {

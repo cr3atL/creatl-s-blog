@@ -53,7 +53,8 @@ const SongToolbar = ({
             </button>
           ))}
         </div>
-
+      </div>
+      <div className="song-catalog-toolbar__row">
         <div className="song-catalog-toolbar__sort">
           <label
             className="song-catalog-toolbar__sort-label"
@@ -79,32 +80,32 @@ const SongToolbar = ({
             onClick={() => setSortDir(sortDir === 'ASC' ? 'DESC' : 'ASC')}
             aria-label={`排序方向，当前为${SORT_DIR_LABELS[sortDir]}，点击切换`}
           >
-            {SORT_DIR_LABELS[sortDir]}
+            <span aria-hidden="true">{sortDir === 'ASC' ? '↑' : '↓'}</span>
+            <span>{SORT_DIR_LABELS[sortDir]}</span>
           </button>
         </div>
-      </div>
-
-      <div className="song-catalog-toolbar__row">
         <button
           type="button"
           className="song-catalog-toolbar__action"
           onClick={onOpenFilter}
         >
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+            <path d="M2 6H5M9 6H18M2 14H11M15 14H18" />
+            <circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/>
+          </svg>
           筛选{activeFilterCount > 0 ? `(${activeFilterCount})` : ''}
         </button>
-        <button
+        {activeFilterCount > 0 && <button
           type="button"
-          className="song-catalog-toolbar__action"
+          className="song-catalog-toolbar__reset"
           onClick={onClearFilters}
-          disabled={activeFilterCount === 0}
         >
           清空
-        </button>
-        <span className="song-catalog-toolbar__count" aria-live="polite">
+        </button>}
+        <span className="sr-only" aria-live="polite">
           {resultCount} 个结果
         </span>
       </div>
-
     </div>
   );
 };

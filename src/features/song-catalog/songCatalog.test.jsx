@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 import SongCatalogHome from './components/SongCatalogHome';
 import SongCatalogPage from './components/SongCatalogPage';
@@ -22,9 +23,9 @@ import { normalizeSongData } from './utils/normalizeSongData';
 
 const mockNavigate = vi.hoisted(() => vi.fn());
 
-vi.mock('react-router-dom', () => ({
+vi.mock('react-router-dom', async importOriginal => ({
+  ...await importOriginal(),
   useNavigate: () => mockNavigate,
-  useLocation: () => ({ pathname: '/songs/maimai' }),
 }));
 
 vi.mock('../../components/ResponsiveLayout', () => ({ default: ({ children }) => <>{children}</> }));
@@ -325,25 +326,42 @@ describe('random sheet picking', () => {
 
 describe('SongCatalogHome', () => {
   beforeEach(() => {
-    mockNavigate.mockClear();
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => SAMPLE_RAW })));
   });
+  afterEach(() => vi.unstubAllGlobals());
 
-  test('renders one card per configured game and navigates on click', () => {
-    render(<SongCatalogHome />);
+  test('renders native links for every catalog and navigates on click', () => {
+    render(<MemoryRouter initialEntries={['/songs']}><Routes>
+      <Route path="/songs" element={<SongCatalogHome />} />
+      <Route path="/songs/maimai" element={<p>maimai-index</p>} />
+    </Routes></MemoryRouter>);
 
     expect(screen.getByText('MAIMAI DX')).toBeInTheDocument();
     expect(screen.getByText('CHUNITHM')).toBeInTheDocument();
     expect(screen.getByText('SOUND VOLTEX EG')).toBeInTheDocument();
 
+    for (const game of games) {
+      const link = screen.getByRole('link', { name: `打开 ${game.label} 曲库` });
+      expect(link).toHaveAttribute('href', game.path);
+      expect(link.querySelector('img')).toHaveAttribute('src', game.icon);
+    }
     fireEvent.click(screen.getByLabelText(/打开 MAIMAI DX 曲库/i));
-    expect(mockNavigate).toHaveBeenCalledWith('/songs/maimai');
+    expect(screen.getByText('maimai-index')).toBeInTheDocument();
   });
 
-  test('displays the data source footer', () => {
-    render(<SongCatalogHome />);
-    expect(
-      screen.getByText(/cloudfront CDN \(arcade-songs mirror\)/)
-    ).toBeInTheDocument();
+  test('restores the last game and shows counts even when one catalog fails and another is pending', async () => {
+    fetch.mockImplementationOnce(() => new Promise(() => {}))
+      .mockResolvedValueOnce({ ok: false, status: 503 })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ songs: [{ sheets: [{}, {}] }] }) });
+    render(<MemoryRouter initialEntries={[{ pathname: '/songs', state: { catalogGameId: 'sdvx' } }]}>
+      <SongCatalogHome />
+    </MemoryRouter>);
+    expect(screen.getByText(/arcade-songs 镜像/)).toBeInTheDocument();
+    const links = screen.getAllByRole('link');
+    expect(links[2]).toHaveFocus();
+    await waitFor(() => expect(links[2]).toHaveAccessibleDescription('2 张谱面'));
+    expect(links[0]).toHaveTextContent('统计中…');
+    expect(links[1]).toHaveTextContent('数量暂不可用');
   });
 });
 
