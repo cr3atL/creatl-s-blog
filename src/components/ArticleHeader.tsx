@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useHref, useLocation } from 'react-router-dom';
 import { ArrowLeftOutlined } from '@ant-design/icons';
-import { fetchCounterData } from '@vercount/core';
+import { getArticleViews } from '../utils/articleViews';
 
 function ArticleViews({ path }: { path: string }) {
   const [views, setViews] = useState<number>();
@@ -11,11 +11,8 @@ function ArticleViews({ path }: { path: string }) {
     // Skip a render discarded by StrictMode before sending a counting request.
     queueMicrotask(async () => {
       if (!active) return;
-      const url = new URL(path, window.location.origin).href;
-      const data = await fetchCounterData({ url }).catch(() => null);
-      if (active && data && Number.isSafeInteger(data.page_pv) && data.page_pv > 0) {
-        setViews(data.page_pv);
-      }
+      const count = await getArticleViews(path).catch(() => null);
+      if (active && count !== null) setViews(count);
     });
     return () => { active = false; };
   }, [path]);
