@@ -2,10 +2,6 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import Randomssiba from './Randomssiba';
 import { StrictMode } from 'react';
 
-vi.mock('../components/ResponsiveLayout', () => ({ default: ({ children }) => <>{children}</> }));
-vi.mock('antd', () => ({
-  Button: ({ children, loading, icon, size, type, ...props }) => <button {...props}>{children}</button>,
-}));
 vi.mock('@ant-design/icons', () => ({ ReloadOutlined: () => null, DownloadOutlined: () => null }));
 
 test('GIF loads before download and reroll chooses another image', () => {

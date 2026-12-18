@@ -1,14 +1,23 @@
-import { Button, message } from 'antd';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { articles } from '../data/articles';
-import ResponsiveLayout from '../components/ResponsiveLayout';
-import '../styles/pages/content-pages.css';
 import '../styles/pages/article.css';
 
+function DraftProgress({ title }: { title: string }) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (!visible) return;
+    const timeout = setTimeout(() => setVisible(false), 3000);
+    return () => clearTimeout(timeout);
+  }, [visible]);
+  return <div className="article-feed__progress">
+    <button type="button" onClick={() => setVisible(true)} aria-label={`查看进度 ${title}`}>查看进度</button>
+    {visible && <span role="status">这篇还没写完 &gt;_&lt;</span>}
+  </div>;
+}
+
 export default function Article() {
-  const [messageApi, contextHolder] = message.useMessage();
-  return <ResponsiveLayout blog>
-    {contextHolder}
+  return (
     <div className="content-page article-page">
       <h1 data-motion-section>文章</h1>
       {articles.length === 0 ? <p role="status">暂时没有文章。</p> :
@@ -20,10 +29,9 @@ export default function Article() {
               <p>{article.summary}</p>
               {!article.path && <span className="article-feed__unfinished">尚未完成，暂无全文</span>}
             </div>
-            {!article.path && <Button onClick={() => messageApi.info('这篇还没写完 >_<')}
-              aria-label={`查看进度 ${article.title}`}>查看进度</Button>}
+            {!article.path && <DraftProgress title={article.title} />}
           </li>)}
         </ul>}
     </div>
-  </ResponsiveLayout>;
+  );
 }

@@ -1,8 +1,6 @@
 import { Link } from 'react-router-dom';
-import ResponsiveLayout from '../components/ResponsiveLayout';
 import { published } from '../data/articles';
 import archiveLogs from '../data/archiveLogs';
-import '../styles/pages/content-pages.css';
 
 const timeline = [
   ...published.map(post => ({ ...post, type: 'post' as const })),
@@ -12,7 +10,7 @@ const timeline = [
 const years = [...new Set(timeline.map(entry => entry.date.slice(0, 4)))];
 
 export default function Archive() {
-  return <ResponsiveLayout blog>
+  return (
     <div className="content-page blog-archive">
       <h1>归档</h1>
       {years.map(year => {
@@ -35,5 +33,5 @@ export default function Archive() {
         </section>;
       })}
     </div>
-  </ResponsiveLayout>;
+  );
 }

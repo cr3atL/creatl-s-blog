@@ -1,4 +1,4 @@
-import { StrictMode, useLayoutEffect, useRef } from 'react';
+import { StrictMode, useRef } from 'react';
 import { act, fireEvent, render } from '@testing-library/react';
 import usePageMotion from './usePageMotion';
 import { motion } from './tokens';
@@ -9,24 +9,15 @@ const listeners = new Set<(event: { matches: boolean }) => void>();
 const media = { matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() };
 const flush = () => act(async () => { await Promise.resolve(); });
 
-function Scene({ pathname = '/article', lateHome = false, groups = false, nested = false }) {
+function Scene({ pathname = '/article', groups = false, nested = false }) {
   const ref = useRef<HTMLElement>(null);
   usePageMotion(ref, pathname);
-  return <div className="shell-root"><header>导航</header><main ref={ref}>
-    {lateHome ? <div className="home-page">首页</div> : groups ? <>
+  return <div className="blog-site"><header>导航</header><main ref={ref}>
+    {groups ? <>
       <section data-motion-section>一{nested && <article data-motion-section>嵌套</article>}</section>
       <section data-motion-section>二</section><section data-motion-section>三</section><section data-motion-section>四</section>
     </> : <button>正文操作</button>}
   </main><footer>页尾</footer></div>;
-}
-
-function ParentEntrance() {
-  useLayoutEffect(() => {
-    const root = document.querySelector<HTMLElement>('.shell-root')!;
-    root.dataset.homeEntering = 'true';
-    return () => { delete root.dataset.homeEntering; };
-  }, []);
-  return <Scene pathname="/" lateHome />;
 }
 
 beforeEach(() => {
@@ -57,12 +48,6 @@ test('falls back to the body and replays only when pathname changes', async () =
   view.rerender(<Scene pathname="/about" />); await flush();
   expect(animations[0].cancel).toHaveBeenCalled();
   expect(animations).toHaveLength(2);
-});
-
-test('the parent home layout effect takes priority before the queued page entrance', async () => {
-  render(<ParentEntrance />); await flush();
-  expect(document.querySelector('[data-home-entering]')).not.toBeNull();
-  expect(animations).toHaveLength(0);
 });
 
 test('StrictMode and quick route replacement cancel pending work and clean up on unmount', async () => {

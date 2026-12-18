@@ -1,8 +1,5 @@
 import { useRef, useState } from 'react';
-import { Button } from 'antd';
 import { ReloadOutlined, DownloadOutlined } from '@ant-design/icons';
-import ResponsiveLayout from '../components/ResponsiveLayout';
-import '../styles/pages/content-pages.css';
 import '../styles/pages/random-image.css';
 
 const images = Object.values(import.meta.glob<string>(
@@ -39,7 +36,7 @@ export default function Randomssiba() {
     link.click();
     link.remove();
   };
-  return <ResponsiveLayout>
+  return (
     <div className="content-page random-image-page">
       <h1 data-motion-section>随机兔子图片</h1>
       <div data-motion-section>
@@ -53,10 +50,14 @@ export default function Randomssiba() {
           {failed && <p className="motion-feedback" role="alert">图片加载失败，请换一张重试。</p>}
         </div>
         <div className="random-image-controls">
-          <Button type="primary" icon={<ReloadOutlined />} onClick={loadNewImage} size="large">换一张</Button>
-          <Button icon={<DownloadOutlined />} onClick={downloadImage} disabled={!currentImage || loading || failed} size="large">下载图片</Button>
+          <button type="button" className="blog-action blog-action--primary" onClick={loadNewImage}>
+            <ReloadOutlined aria-hidden="true" />换一张
+          </button>
+          <button type="button" className="blog-action" onClick={downloadImage} disabled={!currentImage || loading || failed}>
+            <DownloadOutlined aria-hidden="true" />下载图片
+          </button>
         </div>
       </div>
     </div>
-  </ResponsiveLayout>;
+  );
 }

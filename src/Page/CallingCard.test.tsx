@@ -2,6 +2,8 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import Home from './Home';
+import BlogLayout from '../components/BlogLayout';
+import ThemeProvider from '../theme/ThemeProvider';
 import Archive from './Archive';
 import BreakpointArticle from './BreakpointArticle';
 import Tools from './Tools';
@@ -13,7 +15,7 @@ import { published } from '../data/articles';
 import socialLinks from '../data/socialLinks';
 
 function show(path = '/') {
-  return render(<MemoryRouter initialEntries={[path]}><Routes>
+  return render(<MemoryRouter initialEntries={[path]}><ThemeProvider><BlogLayout><Routes>
     <Route path="/" element={<Home />} />
     <Route path="/tools" element={<Tools />} />
     <Route path="/games" element={<Games />} />
@@ -21,11 +23,10 @@ function show(path = '/') {
     {games.map(game => <Route key={game.id} path={game.path} element={<SongCatalogPage game={game} />} />)}
     <Route path="/archive" element={<Archive />} />
     <Route path="/article/breakpoint" element={<BreakpointArticle />} />
-  </Routes></MemoryRouter>);
+  </Routes></BlogLayout></ThemeProvider></MemoryRouter>);
 }
 
 beforeEach(() => {
-  document.documentElement.dataset.uiTheme = 'creatl-brand';
   localStorage.clear();
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
 });

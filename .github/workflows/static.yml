@@ -46,8 +46,17 @@ jobs:
         run: npm test
       - name: Build React app
         run: npm run build
-        env:
-          VITE_UI_THEME: creatl-brand
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify page layouts and appearance
+        run: npm run check:layout
+      - name: Save layout failure screenshot
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layout-failure
+          path: test-results/layout.png
+          if-no-files-found: ignore
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

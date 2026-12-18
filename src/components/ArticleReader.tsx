@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import ArticleHeader from './ArticleHeader';
 import { OrangeMark } from './CallingCardArt';
-import '../styles/pages/content-pages.css';
 import '../styles/pages/article.css';
 
 export type ReferenceEntry = { title: string; text: string; photo?: string };
@@ -208,7 +207,7 @@ export default function ArticleReader({ date, children, initialReference, lookup
 
   const entry = link?.dataset.reference ? lookup?.(link.dataset.reference) : undefined;
   return <div className="reading-layout">
-    <article ref={article} className="content-page content-page--narrow article-reader" data-motion-section
+    <article ref={article} className="content-page article-reader" data-motion-section
       id="article-top" lang="zh-CN" onClick={toggle} onMouseOver={event => preview(event.target)} onFocus={event => preview(event.target)}>
       <ArticleHeader date={date} />
       <InlinePreview.Provider value={wide ? null : { activeId: link?.id, entry }}>

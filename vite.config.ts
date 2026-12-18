@@ -1,27 +1,42 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
-import { loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import { preferenceKey, systemDark } from './src/theme/appearance';
 
-export default defineConfig(({ mode }) => {
-  // Keep the legacy theme setting available for local and Pages builds.
-  const env = loadEnv(mode, process.cwd(), ['VITE_', 'REACT_APP_']);
-  return {
-    base: '/creatl-s-blog/',
-    plugins: [react()],
-    build: {
-      rollupOptions: { input: ['index.html', 'wiki/index.html'] },
+export default defineConfig({
+  base: '/creatl-s-blog/',
+  plugins: [react(), {
+    name: 'blog-appearance',
+    // Set the palette before first paint on every entry, including the Pages redirect.
+    transformIndexHtml: {
+      order: 'pre',
+      handler() {
+        return [
+          { tag: 'style', injectTo: 'head', children: readFileSync('src/styles/tokens.css', 'utf8') },
+          { tag: 'script', injectTo: 'head', children: `
+            (() => {
+              let mode;
+              try { mode = localStorage.getItem('${preferenceKey}'); } catch {}
+              if (mode !== 'light' && mode !== 'dark') {
+                mode = window.matchMedia?.('${systemDark}').matches ? 'dark' : 'light';
+              }
+              document.documentElement.dataset.mode = mode;
+            })();
+          ` },
+        ];
+      },
     },
-    define: {
-      'import.meta.env.VITE_UI_THEME': JSON.stringify(env.VITE_UI_THEME ?? env.REACT_APP_UI_THEME ?? 'creatl-brand'),
-    },
-    server: { port: 5173, strictPort: true },
-    preview: { port: 4173, strictPort: true },
-    test: {
-      environment: 'jsdom',
-      globals: true,
-      maxWorkers: 2,
-      setupFiles: ['./src/setupTests.js'],
-      restoreMocks: true,
-    },
-  };
+  }],
+  build: {
+    rollupOptions: { input: ['index.html', 'wiki/index.html', '404.html'] },
+  },
+  server: { port: 5173, strictPort: true },
+  preview: { port: 4173, strictPort: true },
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    maxWorkers: 2,
+    setupFiles: ['./src/setupTests.js'],
+    restoreMocks: true,
+  },
 });

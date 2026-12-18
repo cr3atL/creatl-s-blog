@@ -1,17 +1,13 @@
-import { Button } from 'antd';
-import { useNavigate } from 'react-router-dom';
-import ResponsiveLayout from '../components/ResponsiveLayout';
-import '../styles/pages/content-pages.css';
+import { Link } from 'react-router-dom';
 import '../styles/pages/not-found.css';
 
 export default function NotFound() {
-  const navigate = useNavigate();
-  return <ResponsiveLayout>
+  return (
     <div className="content-page not-found-page" data-motion-section>
       <span className="not-found-code" aria-hidden="true">404</span>
       <h1>找不到这个页面</h1>
       <p>链接可能有误，或页面已经移动。</p>
-      <Button type="primary" onClick={() => navigate('/')}>返回首页</Button>
+      <Link className="blog-action" to="/">返回首页</Link>
     </div>
-  </ResponsiveLayout>;
+  );
 }

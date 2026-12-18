@@ -1,14 +1,12 @@
-import { lazy, useLayoutEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRightOutlined, GithubOutlined } from '@ant-design/icons';
-import ResponsiveLayout from '../components/ResponsiveLayout';
 import { CharacterSticker, NameUnderline } from '../components/CallingCardArt';
 import { ChristmasSticker, isChristmasSeason } from '../components/ChristmasArt';
 import { published } from '../data/articles';
 import socialLinks from '../data/socialLinks';
 import '../styles/pages/calling-card.css';
 
-const DirectoryHome = lazy(() => import('./DirectoryHome'));
 const profiles = socialLinks.filter(({ key }) => ['github', 'bilibili', 'osu'].includes(key));
 
 function ProfileIcon({ name }: { name: string }) {
@@ -24,19 +22,14 @@ function ProfileIcon({ name }: { name: string }) {
 }
 
 export default function Home() {
-  const { search, hash } = useLocation();
+  const { hash } = useLocation();
   useLayoutEffect(() => {
     if (hash === '#profile-bio') {
       document.getElementById('profile-bio')?.scrollIntoView?.({ block: 'center' });
     }
   }, [hash]);
-  const theme = document.documentElement.dataset.uiTheme;
-  // Keep bookmarks into the old keyboard-driven directory working.
-  if ((theme && theme !== 'creatl-brand') || new URLSearchParams(search).has('folder')) {
-    return <DirectoryHome />;
-  }
 
-  return <ResponsiveLayout blog>
+  return <>
     <section className="calling-card" aria-labelledby="profile-name" data-motion-section>
       <div className="calling-card__intro">
         <h1 id="profile-name">
@@ -72,5 +65,5 @@ export default function Home() {
         </Link>
       </li>)}</ul>
     </section>}
-  </ResponsiveLayout>;
+  </>;
 }

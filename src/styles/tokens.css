@@ -1,160 +1,37 @@
+/* Shared by the personal pages and the song catalog. */
+/* Interpolate the palette once. Text, controls and SVGs inherit the same colors. */
+@property --blog-paper { syntax: "<color>"; inherits: true; initial-value: #fffefb; }
+@property --blog-ink { syntax: "<color>"; inherits: true; initial-value: #282925; }
+@property --blog-muted { syntax: "<color>"; inherits: true; initial-value: #696a65; }
+@property --blog-rule { syntax: "<color>"; inherits: true; initial-value: #e9e6df; }
+@property --blog-link { syntax: "<color>"; inherits: true; initial-value: #067974; }
+@property --blog-hover { syntax: "<color>"; inherits: true; initial-value: #ac4615; }
+
 :root {
-  --brand-background: #fff8eb;
-  --brand-surface: #fffcf5;
-  --brand-text: #44291b;
-  --brand-muted: #79604c;
-  --brand-line: #ddcdb5;
-  --brand-accent: #ff8a00;
-  --brand-accent-text: #44291b;
-  --brand-leaf: #85983c;
-  --brand-radius: 10px;
-  --page-content-max-width: 1200px;
-  --page-content-narrow-max-width: 800px;
-  --page-content-medium-max-width: 1000px;
-  --page-inline-padding: 24px;
-  --page-section-gap: 32px;
-  --page-card-gap: 24px;
-  --page-card-compact-gap: 16px;
-  --page-card-radius: 8px;
-  --page-glass-bg: rgba(255, 255, 255, 0.9);
-  --page-glass-border: rgba(33, 53, 71, 0.12);
-  --page-shadow: 0 10px 28px rgba(31, 45, 61, 0.1);
-  --page-avatar-shadow: 0 6px 18px rgba(31, 45, 61, 0.14);
-  --page-text: #1f2933;
-  --page-text-muted: #52616f;
-  --page-text-subtle: #7b8794;
-  --page-accent: #277c78;
-  --page-accent-soft: rgba(39, 124, 120, 0.12);
-  --page-icon-size: 24px;
-  --page-body-font-size: 16px;
-  --page-meta-font-size: 14px;
-  --shell-surface: rgba(250, 252, 252, 0.94);
-  --shell-surface-strong: rgba(255, 255, 255, 0.97);
-  --shell-surface-muted: rgba(245, 248, 248, 0.96);
-  --shell-border: rgba(33, 53, 71, 0.12);
-  --shell-shadow: 0 12px 32px rgba(31, 45, 61, 0.12);
-  --shell-header-bg: rgba(23, 34, 43, 0.92);
-  --shell-header-border: rgba(255, 255, 255, 0.1);
-  --shell-header-text: rgba(255, 255, 255, 0.92);
-  --shell-header-muted: rgba(255, 255, 255, 0.66);
-  --shell-drawer-bg: #f8faf9;
-  --shell-drawer-text: #1f2933;
-}
-
-[data-ui-theme="creatl-brand"] {
   color-scheme: light;
-  scrollbar-gutter: stable;
-  --font-ui: "Noto Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif;
-  --font-mono: Consolas, "Cascadia Mono", monospace;
-  --theme-bg: var(--brand-background);
-  --theme-bg-soft: #f5ecd9;
-  --theme-surface: var(--brand-surface);
-  --theme-surface-strong: var(--brand-surface);
-  --theme-surface-muted: #f5ecd9;
-  --theme-surface-muted-strong: #eee0c7;
-  --theme-surface-muted-soft: #fcf3e3;
-  --theme-line: var(--brand-line);
-  --theme-line-soft: var(--brand-line);
-  --theme-line-strong: #a48b70;
-  --theme-text: var(--brand-text);
-  --theme-muted: var(--brand-muted);
-  --theme-subtle: var(--brand-muted);
-  --theme-accent: #995000;
-  --theme-accent-strong: #783e00;
-  --theme-accent-soft: #ffe2b7;
-  --theme-accent-line: #a05a12;
-  --theme-accent-wash: #fff1d8;
-  --theme-data: #596725;
-  --theme-data-soft: #edf0dc;
-  --theme-data-line: #85983c;
-  --theme-danger: #ab3528;
-  --theme-warning: #995000;
-  --theme-mono: var(--font-mono);
-  --theme-rule: var(--brand-text);
-  --theme-rule-soft: var(--brand-line);
-  --archive-surface-radius: var(--brand-radius);
-  --page-card-radius: var(--brand-radius);
-  --page-glass-bg: var(--brand-surface);
-  --page-glass-border: var(--brand-line);
-  --page-shadow: 0 8px 28px rgba(68, 41, 27, .06);
-  --page-avatar-shadow: none;
-  --page-text: var(--brand-text);
-  --page-text-muted: var(--brand-muted);
-  --page-text-subtle: var(--brand-muted);
-  --page-accent: #995000;
-  --page-accent-soft: #ffe2b7;
-  --shell-surface: var(--brand-surface);
-  --shell-surface-strong: var(--brand-surface);
-  --shell-surface-muted: #f5ecd9;
-  --shell-border: var(--brand-line);
-  --shell-shadow: none;
-  --shell-header-bg: var(--brand-background);
-  --shell-header-border: var(--brand-line);
-  --shell-header-text: var(--brand-text);
-  --shell-header-muted: var(--brand-muted);
-  --shell-drawer-bg: var(--brand-surface);
-  --shell-drawer-text: var(--brand-text);
+  --blog-paper: #fffefb;
+  --blog-ink: #282925;
+  --blog-muted: #696a65;
+  --blog-rule: #e9e6df;
+  --blog-link: #067974;
+  --blog-hover: #ac4615;
+  --blog-orange: #f47331;
+  --blog-tint: color-mix(in srgb, var(--blog-orange) 10%, var(--blog-paper));
+  --blog-header-width: 890px;
+  --blog-column: 695px;
+  --blog-wide-column: 1220px;
+  --blog-mobile-width: 89%;
+  --blog-font: Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  background: var(--blog-paper);
+  color: var(--blog-ink);
 }
 
-[data-ui-theme="ascii-modern"],
-[data-ui-theme="archive-terminal"] {
+:root[data-mode="dark"] {
   color-scheme: dark;
-  --font-ui: Inter, "Noto Sans SC", "Segoe UI", sans-serif;
-  --font-mono: Consolas, "Cascadia Mono", "Courier New", monospace;
-  --theme-bg: #000000;
-  --theme-bg-soft: #000000;
-  --theme-surface: #000000;
-  --theme-surface-strong: #000000;
-  --theme-surface-muted: rgba(255, 255, 255, 0.04);
-  --theme-line: rgba(255, 255, 255, 0.28);
-  --theme-line-strong: rgba(255, 255, 255, 0.72);
-  --theme-text: #ffffff;
-  --theme-muted: rgba(255, 255, 255, 0.64);
-  --theme-subtle: rgba(255, 255, 255, 0.42);
-  --theme-accent: #ffffff;
-  --theme-accent-soft: rgba(255, 255, 255, 0.08);
-  --theme-accent-line: rgba(255, 255, 255, 0.72);
-  --theme-accent-strong: #ffffff;
-  --theme-data: #ffffff;
-  --theme-data-soft: rgba(255, 255, 255, 0.08);
-  --theme-data-line: rgba(255, 255, 255, 0.38);
-  --theme-danger: #ffffff;
-  --theme-warning: #ffffff;
-  --theme-mono: var(--font-mono);
-  --theme-accent-wash: transparent;
-  --theme-surface-muted-strong: rgba(255, 255, 255, 0.06);
-  --theme-surface-muted-soft: rgba(255, 255, 255, 0.04);
-  --theme-rule: rgba(255, 255, 255, 0.74);
-  --theme-rule-soft: rgba(255, 255, 255, 0.64);
-  --archive-surface-radius: 0;
-  --page-card-radius: 0;
-  --page-glass-bg: var(--theme-surface);
-  --page-glass-border: var(--theme-line);
-  --page-shadow: none;
-  --page-avatar-shadow: none;
-  --page-text: var(--theme-text);
-  --page-text-muted: var(--theme-muted);
-  --page-text-subtle: var(--theme-subtle);
-  --page-accent: var(--theme-accent);
-  --page-accent-soft: var(--theme-accent-soft);
-  --shell-surface: rgba(0, 0, 0, 0.76);
-  --shell-surface-strong: #000000;
-  --shell-surface-muted: var(--theme-surface-muted);
-  --shell-border: var(--theme-line);
-  --shell-shadow: none;
-  --shell-header-bg: rgba(0, 0, 0, 0.92);
-  --shell-header-border: var(--theme-line);
-  --shell-header-text: var(--theme-text);
-  --shell-header-muted: var(--theme-muted);
-  --shell-drawer-bg: var(--theme-surface-strong);
-  --shell-drawer-text: var(--theme-text);
-}
-
-@media (max-width: 768px) {
-  :root {
-    --page-inline-padding: 16px;
-    --page-section-gap: 20px;
-    --page-card-gap: 16px;
-    --page-card-compact-gap: 12px;
-  }
+  --blog-paper: #191a1c;
+  --blog-ink: #f5f4ee;
+  --blog-muted: #b8bab6;
+  --blog-rule: #393835;
+  --blog-link: #5bd1c2;
+  --blog-hover: #ffa270;
 }

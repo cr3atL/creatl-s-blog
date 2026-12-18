@@ -1,11 +1,9 @@
 import { Link } from 'react-router-dom';
-import ResponsiveLayout from '../components/ResponsiveLayout';
-import '../styles/pages/content-pages.css';
 import '../styles/pages/about.css';
 
 export default function About() {
-  return <ResponsiveLayout blog>
-    <div className="content-page content-page--narrow about-page" data-motion-section>
+  return (
+    <div className="content-page about-page" data-motion-section>
       <h1>关于本站</h1>
       <p>这个博客主要用来干什么，我也不知道。<span>反正就先这样了。</span></p>
       <p>站里那些<Link to="/tools">工具</Link>和<Link to="/games">游戏</Link>看看就行了，<span>本质上没啥用。</span></p>
@@ -31,5 +29,5 @@ export default function About() {
         <p>文中引用的文字和第三方配图，<span>请按各自的授权说明使用。</span></p>
       </section>
     </div>
-  </ResponsiveLayout>;
+  );
 }

@@ -1,4 +1,3 @@
-// Archive Terminal 社交链接数据
 const socialLinks = [
   {
     key: 'github',

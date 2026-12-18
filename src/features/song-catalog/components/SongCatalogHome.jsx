@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import ResponsiveLayout from '../../../components/ResponsiveLayout';
 import games from '../config/games';
 import '../styles/song-catalog.css';
 
@@ -40,7 +39,7 @@ export default function SongCatalogHome() {
     previousGame.current?.focus();
   }, [state?.catalogGameId]);
 
-  return <ResponsiveLayout blog>
+  return (
     <div className="song-catalog-home">
       <h1 className="song-catalog-home__title" data-motion-section>音游曲库</h1>
       <ul className="song-catalog-home__grid" aria-label="可用游戏" data-motion-section>
@@ -66,5 +65,5 @@ export default function SongCatalogHome() {
         <span>数据来自 arcade-songs 镜像</span>
       </footer>
     </div>
-  </ResponsiveLayout>;
+  );
 }

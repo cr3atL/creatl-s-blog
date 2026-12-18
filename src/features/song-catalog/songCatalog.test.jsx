@@ -28,24 +28,6 @@ vi.mock('react-router-dom', async importOriginal => ({
   useNavigate: () => mockNavigate,
 }));
 
-vi.mock('../../components/ResponsiveLayout', () => ({ default: ({ children }) => <>{children}</> }));
-
-vi.mock('@ant-design/icons', () => ({
-  MenuOutlined: () => <span />,
-}));
-
-vi.mock('antd', () => {
-  const Button = ({ children, onClick, ...props }) => (
-    <button type="button" onClick={onClick} {...props}>
-      {children}
-    </button>
-  );
-  const Layout = ({ children, ...props }) => <div {...props}>{children}</div>;
-  Layout.Content = ({ children, ...props }) => <main {...props}>{children}</main>;
-  Layout.Footer = ({ children, ...props }) => <footer {...props}>{children}</footer>;
-  return { Layout, Button };
-});
-
 const SAMPLE_RAW = {
   songs: [
     {

@@ -9,7 +9,7 @@
   --catalog-stroke: color-mix(in srgb, var(--blog-muted) 42%, var(--blog-paper));
   --catalog-accent: var(--blog-orange);
   --catalog-accent-text: var(--blog-hover);
-  --catalog-tint: var(--theme-accent-wash);
+  --catalog-tint: var(--blog-tint);
   --catalog-radius: 10px;
   min-width: 0;
   color: var(--catalog-text);

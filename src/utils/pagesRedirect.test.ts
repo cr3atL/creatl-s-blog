@@ -17,7 +17,7 @@ test.each([
 ])('Pages fallback restores %s before React mounts', (path) => {
   const original = new URL(path, 'https://cr3atl.github.io');
   let redirected = '';
-  runInNewContext(scriptFrom('public/404.html'), {
+  runInNewContext(scriptFrom('404.html'), {
     window: { location: {
       protocol: original.protocol, hostname: original.hostname, port: original.port,
       pathname: original.pathname, search: original.search, hash: original.hash,

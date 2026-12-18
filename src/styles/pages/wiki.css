@@ -1,0 +1,10 @@
+.wiki-page article p { font-size: 17px; line-height: 1.95; color: inherit; margin-bottom: 24px; }
+.wiki-page img { display: block; max-width: 100%; width: auto; height: auto; max-height: 60vh; margin: 20px 0; border-radius: 8px; }
+.wiki-page .term-photo { max-height: 42vh; }
+.wiki-page :is(footer, .license, .back) { color: var(--blog-muted); font-size: 14px; }
+.wiki-page footer { border-top: 1px solid var(--blog-rule); padding-top: 14px; }
+.wiki-page .term-credit { display: inline-block; margin-top: 6px; }
+.wiki-page .license { margin: 6px 0; }
+.wiki-page .back { display: inline-flex; align-items: center; min-height: 44px; margin-top: 20px; text-decoration: none; }
+.wiki-page :is(footer, .license) a { color: var(--blog-link); }
+.wiki-page :is(footer, .license) a:hover { color: var(--blog-hover); }

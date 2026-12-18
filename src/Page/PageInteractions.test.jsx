@@ -5,28 +5,12 @@ import Article from './Article';
 import BreakpointArticle from './BreakpointArticle';
 import { lookupReference } from '../articles/breakpoint/references';
 import { previewPhotos } from '../articles/breakpoint/previewPhotos';
-import wikiHtml from '../../wiki/index.html?raw';
-import Home from './Home';
-import DirectoryHome from './DirectoryHome';
+import wikiHtml from '../../wiki/entries.html?raw';
 import NotFound from './NotFound';
 import Tools from './Tools';
 import Games from './Games';
 import socialLinks from '../data/socialLinks';
-import archiveLogs from '../data/archiveLogs';
 import { articles } from '../data/articles';
-
-const mockMessageInfo = vi.hoisted(() => vi.fn());
-vi.mock('../components/ResponsiveLayout', () => ({ default: ({ children }) => <>{children}</> }));
-vi.mock('antd', () => {
-  const Form = ({ children, onFinish, ...props }) => <form {...props} onSubmit={event => { event.preventDefault(); onFinish?.(); }}>{children}</form>;
-  Form.Item = ({ children, label, name }) => <div>{label && <label htmlFor={name}>{label}</label>}{children && name ? <div>{children}</div> : children}</div>;
-  return {
-    Button: ({ children, loading, icon, size, type, htmlType, ...props }) => <button {...props} type={htmlType || 'button'}>{children}</button>,
-    Form,
-    Input: props => <input {...props} />,
-    message: { useMessage: () => [{ info: mockMessageInfo }, <div key="holder" />] },
-  };
-});
 
 function Location() { const location = useLocation(); return <span data-testid="location">{location.pathname}{location.search}</span>; }
 function show(page, initial = '/') { return render(<MemoryRouter initialEntries={[initial]}>{page}<Location /></MemoryRouter>); }
@@ -35,62 +19,6 @@ describe('critical page interactions', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.spyOn(window, 'open').mockImplementation(() => null);
-    document.documentElement.dataset.uiTheme = 'creatl-brand';
-  });
-
-  test('the common home content remains available with the legacy theme parameter', async () => {
-    document.documentElement.dataset.uiTheme = 'legacy';
-    show(<Home />);
-    expect(await screen.findByRole('heading', { name: '桔子酱 / creatL' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /音游曲库/ })).toBeInTheDocument();
-  });
-
-  test('old folder links still open the right section', async () => {
-    show(<Home />, '/?folder=catalog');
-    expect(await screen.findByRole('list', {name: '音游曲库'})).toBeInTheDocument();
-  });
-
-  test('legacy tool directory preserves destinations', () => {
-    show(<DirectoryHome />);
-    fireEvent.click(screen.getByRole('button', { name: /小工具/ }));
-    const list = screen.getByRole('list', { name: '小工具' });
-    expect(within(list).getByRole('link', { name: /随机兔子图片/ })).toHaveAttribute('href', '/randomssiba');
-    expect(within(list).getAllByRole('link')).toHaveLength(1);
-    fireEvent.click(within(list).getByRole('link', { name: /随机兔子图片/ }));
-    expect(screen.getByTestId('location')).toHaveTextContent('/randomssiba');
-  });
-
-  test('home catalog directory preserves all game destinations', () => {
-    show(<DirectoryHome />);
-    fireEvent.click(screen.getByRole('button', { name: /音游曲库/ }));
-    for (const [name, path] of [['maimai DX', 'maimai'], ['CHUNITHM', 'chunithm'], ['SOUND VOLTEX', 'sdvx']]) {
-      expect(screen.getByRole('link', { name: new RegExp(name) })).toHaveAttribute('href', '/songs/' + path);
-    }
-  });
-
-  test('home social links preserve every account', () => {
-    show(<DirectoryHome />);
-    for (const link of socialLinks) {
-      fireEvent.click(screen.getByRole('button', { name: link.label, exact: true }));
-      expect(window.open).toHaveBeenCalledWith(link.url, '_blank');
-    }
-  });
-
-  test('home shows original logo, current updates and writing destination', () => {
-    show(<DirectoryHome />);
-    expect(screen.getByRole('img', { name: 'creatL' })).toBeInTheDocument();
-    const updates = screen.getByRole('list', { name: '最近更新' });
-    expect(within(updates).getAllByRole('listitem')).toHaveLength(archiveLogs.length);
-    for (const log of archiveLogs) expect(within(updates).getByText(log.title)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('link', { name: /文章与记录/ }));
-    expect(screen.getByTestId('location')).toHaveTextContent('/article');
-  });
-
-  test('home directory has five real entries and no invented status', () => {
-    show(<DirectoryHome />);
-    expect(within(screen.getByRole('list', { name: '主目录' })).getAllByRole('listitem')).toHaveLength(5);
-    expect(screen.queryByText('READY')).not.toBeInTheDocument();
-    expect(screen.queryByText('STANDBY')).not.toBeInTheDocument();
   });
 
   test.each([
@@ -108,15 +36,6 @@ describe('critical page interactions', () => {
     ['再来一脚（停更）', 'https://cr3atl.github.io/engine-start-random/'],
     ['赤隼 · Roadster（停更）', 'https://cr3atl.github.io/car-flycontral/roadster.html'],
   ])('game folder exposes %s as a playable external game without navigating away', (name, url) => {
-    const home = show(<DirectoryHome />);
-    fireEvent.click(screen.getByRole('button', { name: '游戏', exact: true }));
-    const game = screen.getByRole('link', { name, exact: true });
-    expect(game).toHaveAttribute('href', url);
-    expect(game).toHaveAttribute('target', '_blank');
-    expect(game).toHaveAttribute('rel', 'noopener noreferrer');
-    fireEvent.click(game);
-    expect(screen.getByTestId('location')).toHaveTextContent('/?folder=games');
-    home.unmount();
     const tools = show(<Tools />, '/tools');
     expect(screen.queryByRole('link', { name: new RegExp(name) })).not.toBeInTheDocument();
     tools.unmount();
@@ -135,7 +54,7 @@ describe('critical page interactions', () => {
 
   test('not found returns home and keeps its error code decorative', () => {
     show(<NotFound />, '/missing-page');
-    fireEvent.click(screen.getByRole('button', { name: '返回首页' }));
+    fireEvent.click(screen.getByRole('link', { name: '返回首页' }));
     expect(screen.getByTestId('location')).toHaveTextContent('/');
     expect(screen.getByText('404')).toHaveAttribute('aria-hidden', 'true');
   });
@@ -321,7 +240,7 @@ describe('critical page interactions', () => {
     expect(screen.getByText('尚未完成，暂无全文')).toBeInTheDocument();
     expect(screen.getByText(draft.summary)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '查看进度 测试草稿' }));
-    expect(mockMessageInfo).toHaveBeenCalledWith('这篇还没写完 >_<');
+    expect(screen.getByRole('status')).toHaveTextContent('这篇还没写完 >_<');
   });
 
   test('about links to the blog source, tools and games', () => {

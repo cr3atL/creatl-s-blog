@@ -3,7 +3,6 @@ import type { HistoryEntry } from '../utils/randomSheet';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import ResponsiveLayout from '../../../components/ResponsiveLayout';
 import useReducedMotion from '../../../hooks/useReducedMotion';
 import useSongCatalog from '../hooks/useSongCatalog';
 import useSongFilters from '../hooks/useSongFilters';
@@ -325,7 +324,7 @@ const SongCatalogPage = ({ game }: { game: Game }) => {
   );
 
   return (
-    <ResponsiveLayout blog>
+    <>
       <div className="song-catalog-page">
         <header className="song-catalog-page__header" data-motion-section>
           <button
@@ -455,7 +454,7 @@ const SongCatalogPage = ({ game }: { game: Game }) => {
         sheet={detailSheet}
         onClose={handleCloseDetail}
       />
-    </ResponsiveLayout>
+    </>
   );
 };
 

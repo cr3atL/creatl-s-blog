@@ -1,11 +1,9 @@
-import ResponsiveLayout from '../components/ResponsiveLayout';
 import WorksHeader from '../components/WorksHeader';
 import games from '../data/games';
-import '../styles/pages/content-pages.css';
 import '../styles/pages/tools.css';
 
 export default function Games() {
-  return <ResponsiveLayout blog>
+  return (
     <div className="content-page games-page">
       <WorksHeader />
       <ul className="tools-list" data-motion-section>
@@ -20,5 +18,5 @@ export default function Games() {
         </li>)}
       </ul>
     </div>
-  </ResponsiveLayout>;
+  );
 }

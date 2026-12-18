@@ -1,40 +1,4 @@
-/* Shared by the personal pages and the song catalog. */
-/* Interpolate the palette once. Text, controls and SVGs inherit the same colors. */
-@property --blog-paper { syntax: "<color>"; inherits: true; initial-value: #fffefb; }
-@property --blog-ink { syntax: "<color>"; inherits: true; initial-value: #282925; }
-@property --blog-muted { syntax: "<color>"; inherits: true; initial-value: #696a65; }
-@property --blog-rule { syntax: "<color>"; inherits: true; initial-value: #e9e6df; }
-@property --blog-link { syntax: "<color>"; inherits: true; initial-value: #067974; }
-@property --blog-hover { syntax: "<color>"; inherits: true; initial-value: #ac4615; }
-
-html:has(.blog-site) {
-  --brand-background: #fffefb;
-  color-scheme: light;
-}
-
-html:has(.blog-site[data-mode="dark"]) {
-  --brand-background: #191a1c;
-  color-scheme: dark;
-}
-
 .blog-site {
-  --blog-column: 695px;
-  --blog-paper: var(--brand-background);
-  --blog-ink: #282925;
-  --blog-muted: #696a65;
-  --blog-rule: #e9e6df;
-  --blog-link: #067974;
-  --blog-orange: #f47331;
-  --blog-hover: #ac4615;
-  --brand-text: var(--blog-ink);
-  --brand-muted: var(--blog-muted);
-  --brand-line: var(--blog-rule);
-  --brand-surface: var(--blog-paper);
-  --brand-accent: var(--blog-orange);
-  --theme-accent: var(--blog-link);
-  --theme-accent-strong: var(--blog-hover);
-  --theme-accent-wash: color-mix(in srgb, var(--blog-orange) 10%, var(--blog-paper));
-  color-scheme: light;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -43,21 +7,9 @@ html:has(.blog-site[data-mode="dark"]) {
   overflow-x: clip;
   background: var(--blog-paper);
   color: var(--blog-ink);
-  font: 15px/1.65 Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
 }
 
-.blog-site[data-mode="dark"] {
-  color-scheme: dark;
-  --blog-ink: #f5f4ee;
-  --blog-muted: #b8bab6;
-  --blog-rule: #393835;
-  --blog-link: #5bd1c2;
-  --blog-hover: #ffa270;
-}
-
-.blog-site *, .blog-site *::before, .blog-site *::after { box-sizing: border-box; }
 .blog-site time { color: var(--blog-muted); white-space: nowrap; font: 13px/1.5 "SFMono-Regular", Consolas, monospace; }
-.blog-site :is(a, button, summary):focus-visible { outline: 2px solid var(--blog-link); outline-offset: 3px; }
 .blog-site a:hover, .blog-mode:hover { color: var(--blog-hover); }
 .blog-skip { position: absolute; top: 8px; left: 12px; padding: 10px; transform: translateY(-150%); z-index: 2; color: inherit; background: var(--blog-paper); }
 .blog-skip:focus { transform: none; }
@@ -95,7 +47,7 @@ html:has(.blog-site[data-mode="dark"]) {
 
 .blog-header {
   position: relative;
-  width: min(86%, 890px);
+  width: min(86%, var(--blog-header-width));
   display: flex;
   gap: clamp(26px, 5vw, 54px);
   align-items: center;
@@ -160,7 +112,7 @@ html:has(.blog-site[data-mode="dark"]) {
   .blog-brand:is(:hover, :focus-visible) .orange-mark { transform: rotate(-12deg); }
   .blog-mode:is(:hover, :focus-visible) svg { transform: rotate(18deg); }
   .blog-main p a {
-    background: linear-gradient(var(--theme-accent-wash) 0 0) left bottom / 0 45% no-repeat;
+    background: linear-gradient(var(--blog-tint) 0 0) left bottom / 0 45% no-repeat;
     transition: color var(--motion-fast), text-decoration-color var(--motion-fast),
       background-size var(--motion-standard) var(--motion-ease-enter);
   }
@@ -169,9 +121,7 @@ html:has(.blog-site[data-mode="dark"]) {
 
 .blog-main { width: min(78%, var(--blog-column)); margin-inline: auto; padding: 42px 0 52px; }
 .blog-main--home { display: flex; flex: 1; flex-direction: column; width: min(78%, 710px); padding: 0 0 34px; }
-.blog-site--wide :is(.blog-header, .blog-main) { width: min(89%, 1220px); }
-.blog-site--wide .blog-main { padding-top: clamp(20px, 3vw, 38px); }
-.blog-main .content-page { padding: 0; }
+.blog-site--wide .blog-main { width: min(89%, var(--blog-wide-column)); padding-top: clamp(20px, 3vw, 38px); }
 .blog-main .content-page h1 { font-size: 29px; margin-bottom: 18px; line-height: 1.45; letter-spacing: -.025em; }
 .blog-main .article-reader h1 { font-size: clamp(24px, 3.25vw, 32px); margin-bottom: 25px; }
 .blog-main .article-reader header a { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; color: var(--blog-muted); text-decoration: none; }
@@ -190,24 +140,11 @@ html:has(.blog-site[data-mode="dark"]) {
 .blog-main .article-feed__body h2 a:hover { color: var(--blog-hover); }
 .blog-main .article-feed__body p { font-size: 14px; margin: 0; }
 .blog-main .article-feed__unfinished { display: block; font-size: 13px; margin-top: 6px; }
-.blog-main .article-feed__entry .ant-btn {
-  font-size: 14px;
-  color: var(--blog-link);
-  justify-self: start;
-  border: 0;
-  padding: 0;
-  background: transparent;
-}
 
 .works-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; }
 .blog-main .works-header h1 { margin-bottom: 0; }
 .works-header [aria-current] { color: var(--blog-hover); font-weight: 650; }
 .works-header a { min-width: 44px; }
-.blog-main .tool-entry { padding: 19px 0; gap: 14px; }
-.blog-main .tool-entry__title { font-size: 18px; }
-.blog-main .tool-entry__description { font-size: 14px; }
-.blog-main .tool-entry__arrow { width: 20px; border: 0; font-size: 17px; color: var(--blog-muted); }
-.blog-main .tool-entry:hover { color: var(--blog-hover); }
 
 .blog-archive { --date-width: clamp(65px, 8.8vw, 90px); }
 .blog-archive ul { list-style: none; margin: 0; padding: 0; }
@@ -250,7 +187,7 @@ html:has(.blog-site[data-mode="dark"]) {
 .blog-archive details p { margin-left: var(--date-width); font-size: 14px; }
 
 @media (max-width: 790px) {
-  .blog-header { width: 89%; }
+  .blog-header { width: var(--blog-mobile-width); }
   .blog-main { width: 84%; }
 }
 
@@ -262,13 +199,13 @@ html:has(.blog-site[data-mode="dark"]) {
   .blog-brand { font-size: 21px; justify-self: start; }
   .orange-mark { width: 26px; height: 27px; }
   .blog-mode { position: absolute; top: 12px; right: 0; }
-  .blog-main { width: 89%; padding: 23px 0 34px; }
+  .blog-main { width: var(--blog-mobile-width); padding: 23px 0 34px; }
   .blog-main--home { padding: 0 0 25px; }
   .blog-site time { font-size: 12px; }
   .blog-main .content-page h1 { font-size: 23px; }
   .blog-main .article-feed__entry { grid-template-columns: 1fr; padding: 16px 0; }
   .blog-main .article-feed__entry time, .blog-main .article-feed__body { grid-area: auto; }
-  .blog-main .article-feed__body h2, .blog-main .tool-entry__title { font-size: 16px; }
+  .blog-main .article-feed__body h2 { font-size: 16px; }
   .blog-archive { --date-width: 53px; }
   .blog-archive :is(a,summary) { font-size: 15px; }
   .blog-archive a small { display: none; }

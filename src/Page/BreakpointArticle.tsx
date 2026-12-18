@@ -3,7 +3,6 @@ import ArticleReader, { ArticleReference } from '../components/ArticleReader';
 import { breakpoint, markdown } from '../articles/breakpoint';
 import { lookupReference, referenceId } from '../articles/breakpoint/references';
 import { PreviewPhotoCredits } from '../articles/breakpoint/previewPhotos';
-import ResponsiveLayout from '../components/ResponsiveLayout';
 
 const photos = import.meta.glob<string>('../articles/breakpoint/*.webp', {
   eager: true, import: 'default',
@@ -36,10 +35,10 @@ const components: Components = {
 };
 
 export default function BreakpointArticle() {
-  return <ResponsiveLayout blog>
+  return (
     <ArticleReader date={breakpoint.date} initialReference="p1396233" lookup={lookupReference}>
       <Markdown components={components} skipHtml>{markdown}</Markdown>
       <PreviewPhotoCredits />
     </ArticleReader>
-  </ResponsiveLayout>;
+  );
 }

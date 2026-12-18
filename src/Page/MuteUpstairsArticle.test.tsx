@@ -6,8 +6,6 @@ import { published } from '../data/articles';
 import { pageTitle } from '../utils/pageTitle';
 import MuteUpstairsArticle from './MuteUpstairsArticle';
 
-vi.mock('../components/ResponsiveLayout', () => ({ default: ({ children }: { children: React.ReactNode }) => children }));
-
 function showPost() {
   return render(<MemoryRouter initialEntries={[muteUpstairs.path]}><MuteUpstairsArticle /></MemoryRouter>);
 }

@@ -1,12 +1,10 @@
 import { Link } from 'react-router-dom';
-import ResponsiveLayout from '../components/ResponsiveLayout';
 import WorksHeader from '../components/WorksHeader';
 import tools from '../data/tools';
-import '../styles/pages/content-pages.css';
 import '../styles/pages/tools.css';
 
 export default function Tools() {
-  return <ResponsiveLayout blog>
+  return (
     <div className="content-page tools-page">
       <WorksHeader />
       <ul className="tools-list" data-motion-section>
@@ -21,5 +19,5 @@ export default function Tools() {
         </li>)}
       </ul>
     </div>
-  </ResponsiveLayout>;
+  );
 }

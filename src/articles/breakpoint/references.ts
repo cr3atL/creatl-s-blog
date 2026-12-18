@@ -1,10 +1,9 @@
-import wiki from '../../../wiki/index.html?raw';
+import { wikiEntries } from '../wiki';
 import type { ReferenceEntry } from '../../components/ArticleReader';
 import { breakpoint } from './index';
 import { previewPhotos } from './previewPhotos';
 
 let references: Map<string, ReferenceEntry> | undefined;
-const illustrations = import.meta.glob<string>('../*/previews/p[0-9]*.jpg', { eager: true, import: 'default' });
 const credits = new Map<string, { source: string; subject: string; byline: string; license?: string; terms?: string }>();
 
 export function illustrationCredit(id: string) {
@@ -50,14 +49,11 @@ export function lookupReference(id: string) {
     return { title: sites.get(host) ?? host, text: host, photo: previewPhotos.get(host) };
   }
   if (!references) {
-    const template = document.createElement('template');
-    template.innerHTML = wiki;
     references = new Map();
-    for (const entry of template.content.querySelectorAll('article[id]')) {
+    for (const entry of wikiEntries().values()) {
       const title = entry.querySelector('h1')?.textContent?.trim();
       const text = entry.querySelector('p')?.textContent?.trim() || entry.querySelector('img')?.alt;
-      const file = entry.querySelector('img.term-photo')?.getAttribute('src');
-      const photo = file ? illustrations[file.replace('../src/articles/', '../')] : previewPhotos.get(entry.id);
+      const photo = entry.querySelector('img.term-photo')?.getAttribute('src') ?? previewPhotos.get(entry.id);
       const source = entry.querySelector<HTMLAnchorElement>('.term-credit a');
       if (photo && source) {
         const license = source.nextElementSibling as HTMLAnchorElement | null;

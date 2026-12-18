@@ -11,7 +11,6 @@ import { expandFilteredSongsToSheets } from './utils/filterSheets';
 import { buildHistoryEntry } from './utils/randomSheet';
 import { getSheetKey } from './utils/sheetIdentity';
 
-vi.mock('../../components/ResponsiveLayout', () => ({ default: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 const testState = vi.hoisted(() => ({ reducedMotion: false, navigate: vi.fn() }));
 vi.mock('../../hooks/useReducedMotion', () => ({ default: () => testState.reducedMotion }));
 vi.mock('react-router-dom', () => ({ useNavigate: () => testState.navigate }));

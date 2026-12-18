@@ -5,7 +5,6 @@ import { illustrationCredit } from '../articles/breakpoint/references';
 import { markdown, muteUpstairs } from '../articles/mute-upstairs';
 import { localHref, lookup, photoCredits, referenceFor } from '../articles/mute-upstairs/references';
 import ArticleReader, { ArticleReference } from '../components/ArticleReader';
-import ResponsiveLayout from '../components/ResponsiveLayout';
 
 const files = import.meta.glob<string>('../articles/mute-upstairs/*.{jpg,mp3}', {
   eager: true, import: 'default',
@@ -95,7 +94,7 @@ export default function MuteUpstairsArticle() {
     current.current = null;
   }, []);
 
-  return <ResponsiveLayout blog>
+  return (
     <ArticleReader date={muteUpstairs.date} initialReference="p117057" lookup={lookup}>
       <Playback.Provider value={current}>
         <Markdown components={components} skipHtml>{markdown}</Markdown>
@@ -112,5 +111,5 @@ export default function MuteUpstairsArticle() {
         })}
       </PreviewPhotoCredits>
     </ArticleReader>
-  </ResponsiveLayout>;
+  );
 }
