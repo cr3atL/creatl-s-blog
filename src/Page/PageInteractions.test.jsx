@@ -4,6 +4,7 @@ import About from './About';
 import Article from './Article';
 import BreakpointArticle from './BreakpointArticle';
 import { lookupReference } from '../articles/breakpoint/references';
+import { previewPhotos } from '../articles/breakpoint/previewPhotos';
 import wikiHtml from '../../wiki/index.html?raw';
 import Home from './Home';
 import DirectoryHome from './DirectoryHome';
@@ -150,7 +151,7 @@ describe('critical page interactions', () => {
 
   test('each wiki link has a local entry and keeps its source credit', () => {
     show(<BreakpointArticle />, '/article/breakpoint');
-    const links = within(screen.getByRole('article')).getAllByRole('link');
+    const links = within(screen.getByRole('article')).getAllByRole('link').filter(a => !a.closest('details'));
     expect(links.some(a => /\.(wikipedia|wikimedia)\.org$/.test(a.hostname))).toBe(false);
     const references = links.filter(a => a.pathname === '/creatl-s-blog/wiki/');
     const mirror = new DOMParser().parseFromString(wikiHtml, 'text/html');
@@ -160,7 +161,7 @@ describe('critical page interactions', () => {
       const entry = mirror.getElementById(link.hash.slice(1));
       expect(entry?.querySelector('h1')?.textContent).toBeTruthy();
       expect(link.dataset.reference).toBe(entry.id);
-      expect(lookupReference(entry.id)).toEqual({
+      expect(lookupReference(entry.id)).toMatchObject({
         title: entry.querySelector('h1').textContent.trim(),
         text: entry.querySelector('p')?.textContent.trim() || entry.querySelector('img').alt,
       });
@@ -174,6 +175,89 @@ describe('critical page interactions', () => {
     }
   });
 
+  test('the article credits each local preview photo and names its external destinations', () => {
+    show(<BreakpointArticle />, '/article/breakpoint');
+    const article = screen.getByRole('article');
+    const references = [...article.querySelectorAll('a[data-reference]')];
+    const previews = references.map(link => lookupReference(link.dataset.reference));
+    const credits = screen.getByText('词条配图来源').closest('details');
+    expect(credits.open).toBe(false);
+    expect(credits.querySelectorAll('a[href^="https://commons.wikimedia.org/wiki/File:"]')).toHaveLength(previewPhotos.size);
+    expect(previewPhotos.size).toBeGreaterThan(0);
+    for (const photo of previewPhotos.values()) {
+      expect(photo).toMatch(/\.jpg$/);
+      expect(previews.some(entry => entry.photo === photo)).toBe(true);
+    }
+    const external = [...article.querySelectorAll('p a[href^="https://"]')].filter(a => !a.hash);
+    expect(external).toHaveLength(17);
+    for (const link of external) {
+      const entry = lookupReference(link.dataset.reference);
+      expect(entry.title).not.toBe(link.hostname);
+      expect(entry.text).toBe(link.hostname);
+    }
+  });
+
+  test('touch readers reveal one word, follow the caption or photo, and dismiss without navigating', () => {
+    show(<BreakpointArticle />, '/article/breakpoint');
+    const article = screen.getByRole('article');
+    const mine = screen.getByText('采矿');
+    const friend = screen.getByText('朋友');
+    const train = screen.getByText('排队');
+    const note = () => article.querySelector('.reading-word-note');
+    expect(note()).toBeNull();
+    expect(fireEvent.click(mine)).toBe(false);
+    expect(mine).toHaveAccessibleDescription('我的世界');
+    expect(mine).toHaveAttribute('aria-expanded', 'true');
+    expect(note().href).toBe(mine.href);
+    const panel = note().closest('.reading-popover');
+    expect(panel.querySelector('img')).toHaveAttribute('src', previewPhotos.get('p1396233'));
+    const explanation = within(panel).getByText(/Mojang Studios/);
+    expect(note()).toHaveAccessibleDescription(explanation.textContent);
+    fireEvent.click(explanation);
+    expect(panel).toBeInTheDocument();
+    expect(fireEvent.click(friend)).toBe(false);
+    expect(panel).not.toBeInTheDocument();
+    expect(mine).not.toHaveAttribute('aria-describedby');
+    expect(article.querySelectorAll('[aria-expanded="true"]')).toHaveLength(1);
+    expect(friend).toHaveAccessibleDescription('土拨鼠');
+    fireEvent.click(friend);
+    expect(note()).toBeNull();
+    expect(fireEvent.click(train)).toBe(false);
+    const title = screen.getByRole('link', { name: '铁路12306' });
+    expect(title).toHaveAttribute('href', 'https://www.12306.cn/');
+    expect(title).toHaveAttribute('target', '_blank');
+    expect(title).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(title).toHaveAccessibleDescription('www.12306.cn');
+    const photo = title.querySelector('img');
+    expect(photo).toHaveAttribute('src', previewPhotos.get('www.12306.cn'));
+    expect(fireEvent.click(photo)).toBe(true);
+    fireEvent.error(photo);
+    expect(photo).not.toBeVisible();
+    expect(fireEvent.click(title)).toBe(true);
+    title.focus();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(train).toHaveFocus();
+    expect(note()).toBeNull();
+    expect(fireEvent.click(train, { ctrlKey: true })).toBe(true);
+    expect(fireEvent.click(train, { metaKey: true })).toBe(true);
+    expect(note()).toBeNull();
+    const [baidu, sogou] = screen.getAllByText('查一夏');
+    fireEvent.click(baidu);
+    expect(note()).toHaveTextContent('百度');
+    fireEvent.click(sogou);
+    expect(note()).toHaveTextContent('搜狗');
+    expect(note().href).toBe(sogou.href);
+    expect(note().querySelector('img')).toBeNull();
+    expect(fireEvent.click(screen.getByText('这个傻逼'))).toBe(false);
+    expect(note()).toHaveTextContent('本文');
+    expect(note()).toHaveAttribute('href', '#article-top');
+    fireEvent.click(article);
+    expect(note()).toBeNull();
+    fireEvent.click(mine);
+    fireEvent.click(document.body);
+    expect(article.querySelector('.reading-popover')).toBeNull();
+  });
+
   test('wide readers can preview and dismiss references without changing the original links', ({ onTestFinished }) => {
     const viewport = Object.assign(new EventTarget(), { matches: true });
     vi.stubGlobal('matchMedia', () => viewport);
@@ -185,6 +269,12 @@ describe('critical page interactions', () => {
     const park = article.getByRole('link', { name: '公园' });
     const note = () => screen.queryByRole('complementary', { name: '词条旁注' });
     expect(note()).toHaveTextContent('我的世界');
+    expect(note().querySelector('img')).toHaveAttribute('src', previewPhotos.get('p1396233'));
+    const train = article.getByRole('link', { name: '排队' });
+    fireEvent.mouseOver(train);
+    expect(note()).toHaveTextContent('铁路12306');
+    expect(within(note()).getByRole('link').href).toBe(train.href);
+    expect(fireEvent.click(train)).toBe(true);
     fireEvent.mouseOver(geology);
     expect(geology).toHaveAccessibleDescription(/盗墓笔记/);
     expect(within(note()).getByRole('link')).toHaveAttribute('href', geology.href);
@@ -204,6 +294,12 @@ describe('critical page interactions', () => {
     expect(note()).toBeNull();
     expect(python).not.toHaveAttribute('aria-describedby');
     expect(geology).toHaveAttribute('target', '_blank');
+    expect(fireEvent.click(geology)).toBe(false);
+    expect(geology).toHaveAccessibleDescription('盗墓笔记');
+    viewport.matches = true;
+    fireEvent(viewport, new Event('change'));
+    expect(screen.queryByRole('link', { name: '盗墓笔记' })).toBeNull();
+    expect(note()).toHaveTextContent('我的世界');
   });
 
   test('the new article opens from the feed and keeps links, photographs and captions', () => {

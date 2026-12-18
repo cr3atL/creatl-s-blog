@@ -1,7 +1,8 @@
 import Markdown, { type Components } from 'react-markdown';
-import ArticleReader from '../components/ArticleReader';
+import ArticleReader, { ArticleReference } from '../components/ArticleReader';
 import { breakpoint, markdown } from '../articles/breakpoint';
-import { lookupReference } from '../articles/breakpoint/references';
+import { lookupReference, referenceId } from '../articles/breakpoint/references';
+import { PreviewPhotoCredits } from '../articles/breakpoint/previewPhotos';
 import ResponsiveLayout from '../components/ResponsiveLayout';
 
 const photos = import.meta.glob<string>('../articles/breakpoint/*.webp', {
@@ -14,9 +15,10 @@ const photoHeights: Record<string, number> = {
 
 const components: Components = {
   a({ href, children }) {
-    if (href === './index.md') return <a href="#article-top">{children}</a>;
-    const reference = href?.match(/^https:\/\/cr3atl\.github\.io\/creatl-s-blog\/wiki\/#([\w-]+)$/i)?.[1];
-    return <a href={href} data-reference={reference} target="_blank" rel="noopener noreferrer">{children}</a>;
+    if (href === './index.md') return <ArticleReference href="#article-top" reference="self">{children}</ArticleReference>;
+    const reference = href && referenceId(href);
+    if (href && reference) return <ArticleReference href={href} reference={reference}>{children}</ArticleReference>;
+    return <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
   },
   p({ node, children }) {
     const image = node?.children[0];
@@ -37,6 +39,7 @@ export default function BreakpointArticle() {
   return <ResponsiveLayout blog>
     <ArticleReader date={breakpoint.date} initialReference="p1396233" lookup={lookupReference}>
       <Markdown components={components} skipHtml>{markdown}</Markdown>
+      <PreviewPhotoCredits />
     </ArticleReader>
   </ResponsiveLayout>;
 }
