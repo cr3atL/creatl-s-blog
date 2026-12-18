@@ -1,8 +1,9 @@
-import { lazy } from 'react';
+import { lazy, useLayoutEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRightOutlined, GithubOutlined } from '@ant-design/icons';
 import ResponsiveLayout from '../components/ResponsiveLayout';
 import { CharacterSticker, NameUnderline } from '../components/CallingCardArt';
+import { ChristmasSticker, isChristmasSeason } from '../components/ChristmasArt';
 import { published } from '../data/articles';
 import socialLinks from '../data/socialLinks';
 import { trackEvent } from '../utils/analytics';
@@ -24,7 +25,12 @@ function ProfileIcon({ name }: { name: string }) {
 }
 
 export default function Home() {
-  const { search } = useLocation();
+  const { search, hash } = useLocation();
+  useLayoutEffect(() => {
+    if (hash === '#profile-bio') {
+      document.getElementById('profile-bio')?.scrollIntoView?.({ block: 'center' });
+    }
+  }, [hash]);
   const theme = document.documentElement.dataset.uiTheme;
   // Keep bookmarks into the old keyboard-driven directory working.
   if ((theme && theme !== 'creatl-brand') || new URLSearchParams(search).has('folder')) {
@@ -38,7 +44,7 @@ export default function Home() {
           <span className="calling-card__hello">你好，我是</span>
           <span className="calling-card__name">桔子ちゃん!<NameUnderline /></span>
         </h1>
-        <div className="calling-card__bio">
+        <div className="calling-card__bio" id="profile-bio">
           <p>
             桔子酱是一名旅游专业的学生，不过他更喜欢的貌似是<span>计算机科学</span>。因为专业不对口，他正借助 AI 自学编程，目前还只能算个 <span>AI coder</span>。这是他做的<span><Link to="/tools">小工具</Link>和<Link to="/games">小游戏</Link>。</span>
           </p>
@@ -47,7 +53,7 @@ export default function Home() {
           </p>
         </div>
       </div>
-      <CharacterSticker />
+      {isChristmasSeason() ? <ChristmasSticker /> : <CharacterSticker />}
       <div className="calling-card__social">
         {profiles.map(link => <a key={link.key} href={link.url} target="_blank" rel="noopener noreferrer"
           onClick={() => trackEvent('Social_Media', 'Click', link.platform)}>

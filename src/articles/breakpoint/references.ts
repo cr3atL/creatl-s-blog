@@ -4,6 +4,13 @@ import { breakpoint } from './index';
 import { previewPhotos } from './previewPhotos';
 
 let references: Map<string, ReferenceEntry> | undefined;
+const illustrations = import.meta.glob<string>('../*/previews/p[0-9]*.jpg', { eager: true, import: 'default' });
+const credits = new Map<string, { source: string; subject: string; byline: string; license?: string; terms?: string }>();
+
+export function illustrationCredit(id: string) {
+  if (!references) lookupReference(id);
+  return credits.get(id);
+}
 
 // The destination is the punchline. Keep previews local, including for external links.
 const sites = new Map([
@@ -49,7 +56,17 @@ export function lookupReference(id: string) {
     for (const entry of template.content.querySelectorAll('article[id]')) {
       const title = entry.querySelector('h1')?.textContent?.trim();
       const text = entry.querySelector('p')?.textContent?.trim() || entry.querySelector('img')?.alt;
-      if (title && text) references.set(entry.id, { title, text, photo: previewPhotos.get(entry.id) });
+      const file = entry.querySelector('img.term-photo')?.getAttribute('src');
+      const photo = file ? illustrations[file.replace('../src/articles/', '../')] : previewPhotos.get(entry.id);
+      const source = entry.querySelector<HTMLAnchorElement>('.term-credit a');
+      if (photo && source) {
+        const license = source.nextElementSibling as HTMLAnchorElement | null;
+        credits.set(entry.id, {
+          source: source.href, subject: source.textContent || title || '',
+          byline: source.nextSibling?.textContent ?? '', license: license?.href, terms: license?.textContent ?? '',
+        });
+      }
+      if (title && text) references.set(entry.id, { title, text, photo });
     }
   }
   return references.get(id);

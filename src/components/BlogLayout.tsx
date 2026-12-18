@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigationType } from 'react-router-dom';
 import { MoonOutlined, SunOutlined } from '@ant-design/icons';
 import usePageMotion from '../motion/usePageMotion';
 import { OrangeMark } from './CallingCardArt';
+import { ChristmasMark, isChristmasSeason } from './ChristmasArt';
 import BlogDoodles from './BlogDoodles';
 import '../styles/blog.css';
 
@@ -43,7 +44,9 @@ export default function BlogLayout({ children }: { children: ReactNode }) {
     <a className="blog-skip" href="#main-content">跳到正文</a>
     {!wide && !reading && <BlogDoodles />}
     <header className="blog-header">
-      <Link to="/" className="blog-brand" aria-label="creatl 主页"><OrangeMark />creatl</Link>
+      <Link to="/" className="blog-brand" aria-label="creatl 主页">
+        {isChristmasSeason() ? <ChristmasMark /> : <OrangeMark />}creatl
+      </Link>
       <nav aria-label="主导航">
         {links.map(([to, label]) => <Link to={to} key={to} aria-current={active === to ? 'page' : undefined}>
           {label}

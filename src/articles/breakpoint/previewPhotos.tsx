@@ -33,11 +33,12 @@ export const previewPhotos = new Map<string, string>(
   photos.map(([id, file]) => [id, files['./previews/' + file + '.jpg']]),
 );
 
-export function PreviewPhotoCredits() {
+export function PreviewPhotoCredits({ include, children }: { include?: ReadonlySet<string>; children?: React.ReactNode }) {
   return <details className="reading-photo-credits">
     <summary>词条配图来源</summary>
     <ul>
-      {photos.map(([id, , subject, credit, license, file]) =>
+      {children}
+      {photos.filter(([id]) => !include || include.has(id)).map(([id, , subject, credit, license, file]) =>
         <li key={id}>
           <a href={'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file)}
             target="_blank" rel="noopener noreferrer">{subject}</a> · {credit} · {' '}

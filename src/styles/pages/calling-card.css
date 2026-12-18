@@ -54,6 +54,11 @@
 }
 
 .calling-card__bio p { margin: 0; text-wrap: balance; }
+.calling-card__bio:target {
+  scroll-margin-block: 5rem;
+  color: var(--blog-ink);
+  box-shadow: -8px 0 var(--blog-paper), -11px 0 var(--blog-orange);
+}
 .calling-card__bio p + p { margin-top: 12px; }
 .calling-card__bio span { display: inline-block; max-width: 100%; }
 .calling-card__bio a {

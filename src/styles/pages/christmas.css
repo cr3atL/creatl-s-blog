@@ -1,0 +1,80 @@
+.character-sticker--christmas .character-sticker__figure {
+  width: 100%;
+  aspect-ratio: 680 / 820;
+  color: #209e9b;
+  --star-color: #ec8d28;
+}
+
+.blog-site[data-mode="dark"] .character-sticker--christmas .character-sticker__figure {
+  color: #97e7dd;
+  --star-color: #ffd17a;
+}
+
+.christmas-gift {
+  position: absolute;
+  bottom: 2%;
+  right: 4%;
+  width: max(44px, 22%);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  rotate: 5deg;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.christmas-gift svg { display: block; width: 100%; overflow: visible; pointer-events: none; }
+.christmas-gift__lid { transform-origin: 40px 30px; }
+.christmas-gift[aria-expanded="true"] .christmas-gift__lid { transform: translate(8px, -11px) rotate(11deg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .christmas-gift, .christmas-gift__lid {
+    transition: transform var(--motion-standard) var(--motion-ease-enter);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .christmas-gift:hover { transform: rotate(-10deg) scale(1.05); }
+}
+
+.christmas-note {
+  position: absolute;
+  right: 3%;
+  bottom: 25%;
+  width: max-content;
+  max-width: min(81vw, 255px);
+  padding: 12px 15px;
+  font-size: 14px;
+  color: var(--blog-ink);
+  background: color-mix(in srgb, #ffc766 15%, var(--blog-paper));
+  border-radius: 8px;
+  box-shadow: 0 4px 18px #27160221, 0 0 0 1px #bc823d42;
+  rotate: -2deg;
+  pointer-events: auto;
+}
+
+.christmas-note::after {
+  content: "";
+  position: absolute;
+  right: 10%;
+  bottom: -6px;
+  width: 16px;
+  height: 15px;
+  rotate: 45deg;
+  background: inherit;
+}
+
+@media (max-width: 640px) {
+  .christmas-gift svg { width: 85%; margin: auto; }
+  .christmas-note { top: 101%; right: 4%; bottom: auto; }
+  .christmas-note::after { top: -5px; bottom: auto; }
+
+  /* Move space from below the profile to the note so the gift stays under the finger. */
+  .calling-card:has(.christmas-gift) { --note-space: 46px; }
+  .calling-card:has(.christmas-gift[aria-expanded="false"]) .calling-card__social { margin-bottom: var(--note-space); }
+  .calling-card:has(.christmas-gift[aria-expanded="true"]) .calling-card__bio { padding-top: var(--note-space); }
+}

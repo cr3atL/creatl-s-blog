@@ -30,7 +30,43 @@ beforeEach(() => {
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+test('December gifts cycle through greetings and stay open when switching appearance', () => {
+  vi.useFakeTimers({ toFake: ['Date'] }).setSystemTime(new Date(2026, 11, 1));
+  show();
+  const gift = screen.getByRole('button', { name: '拆开圣诞礼物' });
+  expect(gift).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(gift);
+  const note = screen.getByRole('status');
+  expect(gift).toHaveAttribute('aria-controls', note.id);
+  expect(note).toHaveTextContent('圣诞快乐！(≧▽≦)ノ');
+  expect(gift).toHaveAccessibleDescription('圣诞快乐！(≧▽≦)ノ');
+  fireEvent.click(screen.getByRole('button', { name: '切换至深色' }));
+  expect(note).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: '收起圣诞礼物' }));
+  expect(note).not.toBeVisible();
+  expect(gift).not.toHaveAccessibleDescription();
+  fireEvent.click(gift);
+  expect(note).toHaveTextContent('平安喜乐 ( ´ ▽ ｀ )');
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(gift).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(gift);
+  expect(note).toBeVisible();
+  fireEvent.click(screen.getByRole('main'));
+  expect(note).not.toBeVisible();
+});
+
+test('the regular profile returns in January', () => {
+  vi.useFakeTimers({ toFake: ['Date'] }).setSystemTime(new Date(2027, 0, 1));
+  const { container } = show();
+  expect(screen.queryByRole('button', { name: '拆开圣诞礼物' })).not.toBeInTheDocument();
+  expect(container.querySelector('.character-sticker__figure image')).toBeInTheDocument();
+  expect(container.querySelector('.blog-brand .orange-mark g')).not.toBeInTheDocument();
+});
 
 test('the first visit follows the system and an explicit appearance persists on reload', () => {
   vi.stubGlobal('matchMedia', vi.fn(() => ({

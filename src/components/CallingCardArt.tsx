@@ -20,20 +20,26 @@ export function NameUnderline() {
   </svg>;
 }
 
-export function CharacterSticker() {
+export function CharacterArt() {
   const id = useId();
+  return <>
+    <defs>
+      {/* Outline of the small figure on the original 1280 × 1280 character sheet. */}
+      <clipPath id={id}>
+        <path d="M86 371 Q96 360 141 367 Q165 371 189 363 C231 349 251 349 275 339 Q301 329 327 350 Q369 347 382 363 Q390 377 370 426 C388 466 409 486 419 496 Q443 490 453 534 C459 547 451 571 451 585 Q473 650 431 680 C423 687 401 682 382 695 L393 713 Q415 765 399 798 L381 816 Q390 861 380 895 L372 957 C371 1000 316 998 294 977 Q277 966 282 923 L289 843 L281 841 Q267 879 271 927 C277 991 203 1007 183 966 Q176 949 190 897 L207 840 Q206 823 183 814 Q164 797 189 767 Q184 747 168 762 Q132 777 104 743 Q100 723 125 708 L154 669 Q133 668 127 623 Q85 602 94 576 Q111 570 111 526 Q89 498 86 470 L112 450 C92 439 68 391 86 371Z"/>
+      </clipPath>
+    </defs>
+    <image href={character} x="72" y="328" width="400" height="672" clipPath={`url(#${id})`} />
+  </>;
+}
+
+export function CharacterSticker() {
   return <div className="character-sticker" aria-hidden="true">
     <svg className="character-sticker__spark" viewBox="0 0 30 46">
       <path fill="#f47331" d="M10.2 2C10 0 13-.5 14 2 20 15 26 11 29 14q2 2-1 4c-5 5-3 21-5 25q-2 4-4 0C14 29 10 27 2 27q-4 0-1-4C8 15 9 10 10.2 2Z"/>
     </svg>
     <svg className="character-sticker__figure" viewBox="52 320 430 688">
-      <defs>
-        {/* Outline of the small figure on the original 1280 × 1280 character sheet. */}
-        <clipPath id={id}>
-          <path d="M86 371 Q96 360 141 367 Q165 371 189 363 C231 349 251 349 275 339 Q301 329 327 350 Q369 347 382 363 Q390 377 370 426 C388 466 409 486 419 496 Q443 490 453 534 C459 547 451 571 451 585 Q473 650 431 680 C423 687 401 682 382 695 L393 713 Q415 765 399 798 L381 816 Q390 861 380 895 L372 957 C371 1000 316 998 294 977 Q277 966 282 923 L289 843 L281 841 Q267 879 271 927 C277 991 203 1007 183 966 Q176 949 190 897 L207 840 Q206 823 183 814 Q164 797 189 767 Q184 747 168 762 Q132 777 104 743 Q100 723 125 708 L154 669 Q133 668 127 623 Q85 602 94 576 Q111 570 111 526 Q89 498 86 470 L112 450 C92 439 68 391 86 371Z"/>
-        </clipPath>
-      </defs>
-      <image href={character} x="72" y="328" width="400" height="672" clipPath={`url(#${id})`} />
+      <CharacterArt />
     </svg>
     <svg className="character-sticker__lines" viewBox="0 0 40 49">
       <path fill="#13aaa6" d="M3 19C1 16 21-2 25 2C31 9 6 25 3 19M11 30C10 23 39 20 39 26C39 33 12 35 11 30M14 37C18 33 38 42 34 47C30 52 9 42 14 37"/>
