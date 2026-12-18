@@ -6,7 +6,6 @@ import { CharacterSticker, NameUnderline } from '../components/CallingCardArt';
 import { ChristmasSticker, isChristmasSeason } from '../components/ChristmasArt';
 import { published } from '../data/articles';
 import socialLinks from '../data/socialLinks';
-import { trackEvent } from '../utils/analytics';
 import '../styles/pages/calling-card.css';
 
 const DirectoryHome = lazy(() => import('./DirectoryHome'));
@@ -55,8 +54,7 @@ export default function Home() {
       </div>
       {isChristmasSeason() ? <ChristmasSticker /> : <CharacterSticker />}
       <div className="calling-card__social">
-        {profiles.map(link => <a key={link.key} href={link.url} target="_blank" rel="noopener noreferrer"
-          onClick={() => trackEvent('Social_Media', 'Click', link.platform)}>
+        {profiles.map(link => <a key={link.key} href={link.url} target="_blank" rel="noopener noreferrer">
           <ProfileIcon name={link.key} />{link.key === 'osu' ? 'osu!' : link.label}
         </a>)}
       </div>
@@ -64,7 +62,7 @@ export default function Home() {
     {published.length > 0 && <section className="latest-posts" aria-labelledby="latest-title" data-motion-section>
       <header>
         <h2 id="latest-title">最近文章</h2>
-        <Link to="/article" onClick={() => trackEvent('Navigation', 'Click', 'Writing_Preview')}>
+        <Link to="/article">
           查看全部 <ArrowRightOutlined aria-hidden="true" />
         </Link>
       </header>

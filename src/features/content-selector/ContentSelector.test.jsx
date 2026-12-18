@@ -4,8 +4,6 @@ import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import ContentSelector from './ContentSelector';
 import { folderSearch, parseFolder, readSnapshot, selectionFor } from './selectorState';
 
-vi.mock('../../utils/analytics', () => ({ trackEvent: vi.fn() }));
-
 function Harness() {
   const location = useLocation();
   const navigate = useNavigate();

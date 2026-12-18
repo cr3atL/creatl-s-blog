@@ -20,12 +20,24 @@
 .content-page.article-reader { padding-block: 0; font-size: 17px; }
 .article-reader header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  column-gap: 12px;
   color: var(--brand-muted);
   font-size: 14px;
   margin-bottom: 24px;
 }
+.article-meta {
+  display: inline-flex;
+  align-items: baseline;
+  margin-inline-start: auto;
+  color: var(--blog-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.article-views::before { content: "·"; margin-inline: 7px; }
 .article-reader h1 { text-wrap: balance; line-height: 1.4; }
 .article-reader p { line-height: 1.95; margin-bottom: 1.15em; color: inherit; }
 .article-reader figure { margin: 30px auto; max-width: 580px; }
@@ -257,6 +269,8 @@
   }
 }
 @media (max-width: 640px) {
+  .article-meta { font-size: 12px; }
+  .article-views::before { margin-inline: 5px; }
   .article-feed__entry { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .article-feed__entry .ant-btn { justify-self: start; }
 }

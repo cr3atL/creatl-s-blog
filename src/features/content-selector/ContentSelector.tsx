@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-
 import { AppstoreOutlined, ArrowLeftOutlined, ArrowRightOutlined, FileTextOutlined, FolderOpenOutlined, PictureOutlined, ToolOutlined, UserOutlined } from '@ant-design/icons';
 import { directory } from './directory';
 import { folderSearch, parseFolder, readSnapshot, selectionFor } from './selectorState';
-import { trackEvent } from '../../utils/analytics';
 import useDirectoryMotion from './useDirectoryMotion';
 import useWheelSelection from '../../hooks/useWheelSelection';
 import type { ContentEntry, SelectorSnapshot } from './types';
@@ -73,7 +72,6 @@ export default function ContentSelector() {
     // Replace the parent snapshot before pushing the child; Router retains its own history fields.
     navigate({ pathname: location.pathname, search: location.search, hash: location.hash }, { replace: true, state: stateWith(next), preventScrollReset: true });
     navigate({ pathname: location.pathname, search: folderSearch(location.search, entry.folder), hash: location.hash }, { state: stateWith(next), preventScrollReset: true });
-    trackEvent('Navigation', 'Click', entry.id === 'catalog' ? 'Song_Catalog_Home' : entry.id === 'games' ? 'Games_Directory' : 'Tools_Directory');
   };
 
   const back = () => {
@@ -123,7 +121,7 @@ export default function ContentSelector() {
             ? <button type="button" {...props} onClick={() => enter(entry)}>{content}</button>
             : <Link {...props} to={entry.path} target={entry.external ? '_blank' : undefined}
               rel={entry.external ? 'noopener noreferrer' : undefined}
-              onClick={() => { saveSelection(entry.id); trackEvent('Navigation', 'Click', entry.analyticsLabel ?? entry.id); }}>{content}</Link>}</li>;
+              onClick={() => saveSelection(entry.id)}>{content}</Link>}</li>;
         })}
       </ul>
       </div>

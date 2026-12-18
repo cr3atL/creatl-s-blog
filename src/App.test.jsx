@@ -1,11 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import App from './App';
-import { trackPageView } from './utils/analytics';
-import { StrictMode } from 'react';
 import { breakpoint } from './articles/breakpoint';
 
 vi.hoisted(() => {
-  vi.stubEnv('VITE_GA_TRACK_ID', 'G-TEST');
   // Vitest serves tests from / while the deployed app lives in a subdirectory.
   vi.stubEnv('BASE_URL', '/creatl-s-blog/');
 });
@@ -47,11 +44,6 @@ vi.mock(
   }
 );
 
-vi.mock('./utils/analytics', () => ({
-  initGA: vi.fn(),
-  trackPageView: vi.fn(),
-}));
-
 vi.mock('./Page/Home', () => ({ default: () => <div>home-page</div> }));
 vi.mock('./Page/About', () => ({ default: () => <div>about-page</div> }));
 vi.mock('./Page/Article', () => ({ default: () => <div>article-page</div> }));
@@ -77,22 +69,6 @@ const routeCases = [
 describe('application routes', () => {
   beforeEach(() => { mockLocation = { pathname: '/', search: '' }; vi.clearAllMocks(); });
 
-  test('tracks addresses once while selection-only history updates do not add page views', () => {
-    const { rerender } = render(<App />);
-    expect(trackPageView).toHaveBeenCalledTimes(1);
-    mockLocation = { pathname: '/', search: '', state: { selectedId: 'tools' }, key: 'new-key' };
-    rerender(<App />);
-    expect(trackPageView).toHaveBeenCalledTimes(1);
-    mockLocation = { pathname: '/', search: '?folder=tools' };
-    rerender(<App />);
-    expect(trackPageView).toHaveBeenCalledTimes(2);
-    expect(trackPageView).toHaveBeenLastCalledWith('/?folder=tools');
-  });
-
-  test('does not duplicate the initial page view under StrictMode', () => {
-    render(<StrictMode><App /></StrictMode>);
-    expect(trackPageView).toHaveBeenCalledTimes(1);
-  });
   test.each(routeCases)('renders %s with its browser title', async (path, expectedPage, name) => {
     window.history.pushState({}, '', `/creatl-s-blog${path}`);
     mockLocation = { pathname: path, search: '' };

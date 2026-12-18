@@ -11,14 +11,12 @@ import DirectoryHome from './DirectoryHome';
 import NotFound from './NotFound';
 import Tools from './Tools';
 import Games from './Games';
-import { trackEvent } from '../utils/analytics';
 import socialLinks from '../data/socialLinks';
 import archiveLogs from '../data/archiveLogs';
 import { articles } from '../data/articles';
 
 const mockMessageInfo = vi.hoisted(() => vi.fn());
 vi.mock('../components/ResponsiveLayout', () => ({ default: ({ children }) => <>{children}</> }));
-vi.mock('../utils/analytics', () => ({ trackEvent: vi.fn() }));
 vi.mock('antd', () => {
   const Form = ({ children, onFinish, ...props }) => <form {...props} onSubmit={event => { event.preventDefault(); onFinish?.(); }}>{children}</form>;
   Form.Item = ({ children, label, name }) => <div>{label && <label htmlFor={name}>{label}</label>}{children && name ? <div>{children}</div> : children}</div>;
@@ -52,7 +50,7 @@ describe('critical page interactions', () => {
     expect(await screen.findByRole('list', {name: '音游曲库'})).toBeInTheDocument();
   });
 
-  test('legacy tool directory preserves destinations and analytics', () => {
+  test('legacy tool directory preserves destinations', () => {
     show(<DirectoryHome />);
     fireEvent.click(screen.getByRole('button', { name: /小工具/ }));
     const list = screen.getByRole('list', { name: '小工具' });
@@ -60,7 +58,6 @@ describe('critical page interactions', () => {
     expect(within(list).getAllByRole('link')).toHaveLength(1);
     fireEvent.click(within(list).getByRole('link', { name: /随机兔子图片/ }));
     expect(screen.getByTestId('location')).toHaveTextContent('/randomssiba');
-    expect(trackEvent).toHaveBeenCalledWith('Navigation', 'Click', 'Random_Image');
   });
 
   test('home catalog directory preserves all game destinations', () => {
@@ -71,11 +68,10 @@ describe('critical page interactions', () => {
     }
   });
 
-  test('home social links preserve every account and analytics event', () => {
+  test('home social links preserve every account', () => {
     show(<DirectoryHome />);
     for (const link of socialLinks) {
       fireEvent.click(screen.getByRole('button', { name: link.label, exact: true }));
-      expect(trackEvent).toHaveBeenCalledWith('Social_Media', 'Click', link.platform);
       expect(window.open).toHaveBeenCalledWith(link.url, '_blank');
     }
   });
@@ -88,7 +84,6 @@ describe('critical page interactions', () => {
     for (const log of archiveLogs) expect(within(updates).getByText(log.title)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('link', { name: /文章与记录/ }));
     expect(screen.getByTestId('location')).toHaveTextContent('/article');
-    expect(trackEvent).toHaveBeenCalledWith('Navigation', 'Click', 'Writing_Preview');
   });
 
   test('home directory has five real entries and no invented status', () => {
@@ -101,19 +96,18 @@ describe('critical page interactions', () => {
   test.each([
     ['随机兔子图片', '/randomssiba'],
     ['音游曲库', '/songs'],
-  ])('tools preserve %s destination and analytics', (name, path) => {
+  ])('tools preserve %s destination', (name, path) => {
     show(<Tools />);
     fireEvent.click(screen.getByRole('link', { name: new RegExp(name) }));
     expect(screen.getByTestId('location')).toHaveTextContent(path);
-    expect(trackEvent).toHaveBeenCalledWith('Navigation', 'Click', 'Tools_Page');
   });
 
   test.each([
-    ['垃圾 vs 垃圾', 'https://cr3atl.github.io/trash-vs-garbage/', 'Trash_vs_Garbage'],
-    ['幻想乡巡游 · 东方派对', 'https://cr3atl.github.io/touhou-project-partygame/', 'Touhou_Project_Partygame'],
-    ['再来一脚（停更）', 'https://cr3atl.github.io/engine-start-random/', 'Engine_Start_Random'],
-    ['赤隼 · Roadster（停更）', 'https://cr3atl.github.io/car-flycontral/roadster.html', 'Car_Flycontral'],
-  ])('game folder exposes %s as a playable external game without navigating away', (name, url, label) => {
+    ['垃圾 vs 垃圾', 'https://cr3atl.github.io/trash-vs-garbage/'],
+    ['幻想乡巡游 · 东方派对', 'https://cr3atl.github.io/touhou-project-partygame/'],
+    ['再来一脚（停更）', 'https://cr3atl.github.io/engine-start-random/'],
+    ['赤隼 · Roadster（停更）', 'https://cr3atl.github.io/car-flycontral/roadster.html'],
+  ])('game folder exposes %s as a playable external game without navigating away', (name, url) => {
     const home = show(<DirectoryHome />);
     fireEvent.click(screen.getByRole('button', { name: '游戏', exact: true }));
     const game = screen.getByRole('link', { name, exact: true });
@@ -122,7 +116,6 @@ describe('critical page interactions', () => {
     expect(game).toHaveAttribute('rel', 'noopener noreferrer');
     fireEvent.click(game);
     expect(screen.getByTestId('location')).toHaveTextContent('/?folder=games');
-    expect(trackEvent).toHaveBeenCalledWith('Navigation', 'Click', label);
     home.unmount();
     const tools = show(<Tools />, '/tools');
     expect(screen.queryByRole('link', { name: new RegExp(name) })).not.toBeInTheDocument();
@@ -138,14 +131,12 @@ describe('critical page interactions', () => {
     expect(pageGame).toHaveAttribute('rel', 'noopener noreferrer');
     fireEvent.click(pageGame);
     expect(screen.getByTestId('location')).toHaveTextContent('/games');
-    expect(trackEvent).toHaveBeenLastCalledWith('Navigation', 'Click', label);
   });
 
   test('not found returns home and keeps its error code decorative', () => {
     show(<NotFound />, '/missing-page');
     fireEvent.click(screen.getByRole('button', { name: '返回首页' }));
     expect(screen.getByTestId('location')).toHaveTextContent('/');
-    expect(trackEvent).toHaveBeenCalledWith('Navigation', 'Click', 'NotFound_ReturnHome');
     expect(screen.getByText('404')).toHaveAttribute('aria-hidden', 'true');
   });
 
@@ -322,7 +313,7 @@ describe('critical page interactions', () => {
     }
   });
 
-  test('a draft reports its progress and records the original event', ({ onTestFinished }) => {
+  test('a draft reports its progress', ({ onTestFinished }) => {
     const draft = { id: 'test-draft', title: '测试草稿', summary: '草稿摘要', date: '2026-12-17' };
     articles.push(draft);
     onTestFinished(() => { articles.pop(); });
@@ -331,7 +322,6 @@ describe('critical page interactions', () => {
     expect(screen.getByText(draft.summary)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '查看进度 测试草稿' }));
     expect(mockMessageInfo).toHaveBeenCalledWith('这篇还没写完 >_<');
-    expect(trackEvent).toHaveBeenCalledWith('Article', 'Click', draft.id);
   });
 
   test('about links to the blog source, tools and games', () => {

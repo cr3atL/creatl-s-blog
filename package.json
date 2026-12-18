@@ -5,10 +5,10 @@
   "homepage": "https://cr3atl.github.io/creatl-s-blog",
   "dependencies": {
     "@ant-design/icons": "^5.6.1",
+    "@vercount/core": "^0.2.0",
     "antd": "^5.27.1",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "react-ga4": "^2.1.0",
     "react-markdown": "^10.1.0",
     "react-router-dom": "^7.8.1"
   },

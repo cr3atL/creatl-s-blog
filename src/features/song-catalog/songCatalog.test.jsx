@@ -30,10 +30,6 @@ vi.mock('react-router-dom', async importOriginal => ({
 
 vi.mock('../../components/ResponsiveLayout', () => ({ default: ({ children }) => <>{children}</> }));
 
-vi.mock('../../utils/analytics', () => ({
-  trackEvent: vi.fn(),
-}));
-
 vi.mock('@ant-design/icons', () => ({
   MenuOutlined: () => <span />,
 }));

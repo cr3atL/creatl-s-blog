@@ -4,7 +4,6 @@ import { MemoryRouter } from 'react-router-dom';
 import ContentSelector from './ContentSelector';
 import useDirectoryMotion from './useDirectoryMotion';
 
-vi.mock('../../utils/analytics', () => ({ trackEvent: vi.fn() }));
 type TrackedAnimation = { target: HTMLElement; frames: Keyframe[]; options: KeyframeAnimationOptions; cancel: ReturnType<typeof vi.fn>; onfinish: (() => void) | null };
 const animations: TrackedAnimation[] = [];
 const listeners = new Set<(event: { matches: boolean }) => void>();

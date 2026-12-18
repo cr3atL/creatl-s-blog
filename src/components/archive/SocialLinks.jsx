@@ -4,7 +4,6 @@ import OSUIcon from '../../icons/OSUIcon.png';
 import BiliBiliIcon from '../../icons/bilibiliIcon.ico';
 import CloudmusicIcon from '../../icons/CloudmusicIcon.ico';
 import QQIcon from '../../icons/QQIcon.png';
-import { trackEvent } from '../../utils/analytics';
 
 const iconRenderer = {
   github: (props) => <GithubOutlined {...props} />,
@@ -19,7 +18,6 @@ const iconRenderer = {
 const SocialLinks = ({ links, onLinkClick, className = 'social-links' }) => {
   const handleClick = (link) => (event) => {
     event.preventDefault();
-    trackEvent('Social_Media', 'Click', link.platform);
     if (onLinkClick) {
       onLinkClick(link);
     } else {

@@ -2,7 +2,6 @@ import { Button, message } from 'antd';
 import { Link } from 'react-router-dom';
 import { articles } from '../data/articles';
 import ResponsiveLayout from '../components/ResponsiveLayout';
-import { trackEvent } from '../utils/analytics';
 import '../styles/pages/content-pages.css';
 import '../styles/pages/article.css';
 
@@ -21,10 +20,8 @@ export default function Article() {
               <p>{article.summary}</p>
               {!article.path && <span className="article-feed__unfinished">尚未完成，暂无全文</span>}
             </div>
-            {!article.path && <Button onClick={() => {
-              trackEvent('Article', 'Click', article.id);
-              messageApi.info('这篇还没写完 >_<');
-            }} aria-label={`查看进度 ${article.title}`}>查看进度</Button>}
+            {!article.path && <Button onClick={() => messageApi.info('这篇还没写完 >_<')}
+              aria-label={`查看进度 ${article.title}`}>查看进度</Button>}
           </li>)}
         </ul>}
     </div>

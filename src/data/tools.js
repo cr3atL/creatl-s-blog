@@ -6,7 +6,6 @@ const tools = [
     description: '随机查看本地兔子图片，支持换图和下载。',
     path: '/randomssiba',
     status: 'READY',
-    analyticsLabel: 'Random_Image',
   },
   {
     key: 'song-catalog',
@@ -14,7 +13,6 @@ const tools = [
     description: '查询 maimai DX、CHUNITHM 和 SOUND VOLTEX 的曲目与谱面，支持选曲、筛选、排序和随机抽谱面。',
     path: '/songs',
     status: 'READY',
-    analyticsLabel: 'Song_Catalog',
   },
 ];
 
