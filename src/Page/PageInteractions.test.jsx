@@ -53,10 +53,38 @@ describe('critical page interactions', () => {
   });
 
   test('not found returns home and keeps its error code decorative', () => {
-    show(<NotFound />, '/missing-page');
+    const { container } = show(<NotFound />, '/missing-page');
     fireEvent.click(screen.getByRole('link', { name: '返回首页' }));
     expect(screen.getByTestId('location')).toHaveTextContent('/');
-    expect(screen.getByText('404')).toHaveAttribute('aria-hidden', 'true');
+    const code = container.querySelector('.not-found-code');
+    expect(code).toHaveAttribute('aria-hidden', 'true');
+    const orange = code.querySelector('svg.orange-mark');
+    expect(orange.previousSibling.textContent).toBe('4');
+    expect(orange.nextSibling.textContent).toBe('4');
+  });
+
+  test.for([false, true])('reading completion plays at most once (reduced motion: %s)', async (reduced, { onTestFinished }) => {
+    vi.stubGlobal('matchMedia', query => Object.assign(new EventTarget(), {
+      matches: query.includes('prefers-reduced-motion') ? reduced : true,
+    }));
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(window.innerHeight + 1000);
+    onTestFinished(() => vi.unstubAllGlobals());
+    show(<BreakpointArticle />, '/article/breakpoint');
+    const progress = screen.getByRole('progressbar', { name: '阅读进度' });
+    async function scrollToPercent(percent) {
+      vi.stubGlobal('scrollY', percent * 10);
+      fireEvent.scroll(window);
+      await within(progress).findByText(percent + '%');
+      expect(progress).toHaveAttribute('aria-valuenow', String(percent));
+    }
+    await scrollToPercent(100);
+    expect(progress.hasAttribute('data-celebrate')).toBe(!reduced);
+    fireEvent(progress, Object.assign(new Event('animationend', { bubbles: true }), { animationName: 'reading-finish' }));
+    expect(progress).not.toHaveAttribute('data-celebrate');
+    await scrollToPercent(80);
+    await scrollToPercent(100);
+    expect(progress).not.toHaveAttribute('data-celebrate');
   });
 
   test('each wiki link has a local entry and keeps its source credit', () => {

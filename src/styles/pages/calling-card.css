@@ -134,9 +134,38 @@
 .latest-posts li span { text-wrap: balance; }
 .latest-posts li a:hover time { color: inherit; }
 
+@keyframes sticker-spark-in {
+  from { opacity: 0; transform: rotate(2deg) scale(.65); }
+  to { opacity: 1; transform: rotate(12deg) scale(1); }
+}
+
+@keyframes sticker-accent {
+  0% { opacity: .55; transform: scale(.8); }
+  55% { opacity: 1; transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .character-sticker__figure { pointer-events: auto; }
+  .character-sticker__lines { overflow: visible; }
+  .character-sticker:has(.character-sticker__figure:hover) .character-sticker__accents > * {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sticker-accent var(--motion-standard) ease-out var(--accent-delay, 0ms);
+  }
+  .character-sticker__accents > :nth-child(2) { --accent-delay: 55ms; }
+  .character-sticker__accents > :nth-child(3) { --accent-delay: 110ms; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .calling-card__name svg {
     animation: blog-draw-underline var(--motion-slow) var(--motion-ease-enter) 150ms backwards;
+  }
+  .character-sticker__spark {
+    animation: sticker-spark-in var(--motion-slow) cubic-bezier(.2, 1.35, .4, 1) 200ms backwards;
+  }
+  .character-sticker__lines {
+    animation: blog-draw-underline var(--motion-slow) var(--motion-ease-enter) 260ms backwards;
   }
   .latest-posts header a svg {
     transition: transform var(--motion-standard) var(--motion-ease-enter);

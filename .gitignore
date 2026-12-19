@@ -24,6 +24,11 @@ yarn-debug.log*
 yarn-error.log*
 
 /dist
+
+# Keep the character sheet local. Only publish the signed sticker.
+/.private-art/
+creatl-character.webp
+
 *.tsbuildinfo
 .vitest/
 .env

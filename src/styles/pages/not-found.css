@@ -1,3 +1,13 @@
 .not-found-page { text-align: center; padding-block: clamp(56px, 10vh, 120px); }
-.not-found-code { display: block; color: var(--blog-orange); font-size: clamp(88px, 18vw, 160px); line-height: 1; font-weight: 800; letter-spacing: -.06em; margin-bottom: 24px; }
+.not-found-code { display: inline-flex; align-items: center; justify-content: center; gap: .04em; color: var(--blog-orange); font-size: clamp(88px, 18vw, 160px); line-height: 1; font-weight: 800; letter-spacing: -.06em; margin-bottom: 24px; }
+.not-found-code .orange-mark { width: .78em; height: .82em; transform-origin: center 70%; }
 .not-found-page .blog-action { margin-top: 16px; min-width: 144px; }
+
+@keyframes not-found-wobble {
+  0%, 100% { transform: rotate(-6deg) translateY(0); }
+  50% { transform: rotate(7deg) translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .not-found-code .orange-mark { animation: not-found-wobble 3.4s ease-in-out infinite; }
+}

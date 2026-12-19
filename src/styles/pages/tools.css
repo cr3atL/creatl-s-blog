@@ -13,4 +13,8 @@
 .tool-entry__title { font-size: 18px; font-weight: 650; }
 .tool-entry__description { color: var(--blog-muted); font-size: 14px; }
 .tool-entry__arrow { flex: 0 0 20px; color: var(--blog-muted); font-size: 17px; text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .tool-entry__arrow { transition: transform var(--motion-standard) var(--motion-ease-enter); }
+  .tool-entry:is(:hover, :focus-visible) .tool-entry__arrow { transform: translate(3px, -3px); }
+}
 @media (max-width: 640px) { .tool-entry__title { font-size: 16px; } }

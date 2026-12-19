@@ -113,6 +113,39 @@
   transform: translate(-50%, -50%);
 }
 .reading-marker .orange-mark { display: block; width: 15px; height: 16px; }
+@keyframes reading-finish {
+  30% { transform: translateY(-4px) rotate(-12deg); }
+  58% { transform: translateY(1px) rotate(5deg); }
+  82%, 100% { transform: none; }
+}
+@keyframes reading-spark {
+  0%, 100% { opacity: 0; transform: scale(.45); }
+  38% { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reading-track[data-celebrate] .orange-mark {
+    animation: reading-finish 440ms ease-in-out;
+  }
+  .reading-track[data-celebrate] .reading-marker::before,
+  .reading-track[data-celebrate] .reading-marker::after {
+    content: "";
+    position: absolute;
+    width: 9px;
+    height: 12px;
+    top: -8px;
+    left: 18px;
+    background: var(--blog-orange);
+    clip-path: polygon(46% 0, 63% 35%, 100% 46%, 66% 62%, 54% 100%, 36% 65%, 0 54%, 34% 37%);
+    animation: reading-spark 310ms ease 40ms both;
+  }
+  .reading-track[data-celebrate] .reading-marker::after {
+    width: 6px;
+    height: 8px;
+    top: 5px;
+    left: 25px;
+    animation-delay: 105ms;
+  }
+}
 .reading-marker span {
   position: absolute;
   right: calc(100% + 9px);

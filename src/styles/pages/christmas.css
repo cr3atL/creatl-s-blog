@@ -68,6 +68,30 @@
   background: inherit;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .christmas-note {
+    --from-gift: 7px;
+    transition: opacity var(--motion-fast) ease,
+      translate var(--motion-standard) var(--motion-ease-enter),
+      display var(--motion-standard) allow-discrete;
+  }
+  .christmas-note[hidden] { opacity: 0; translate: 0 var(--from-gift); }
+  .christmas-note:not([hidden]) { transition-delay: 55ms; }
+  @starting-style {
+    .christmas-note:not([hidden]) { opacity: 0; translate: 0 var(--from-gift); }
+  }
+}
+
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  .christmas-note { --from-gift: -7px; }
+  .calling-card:has(.christmas-gift) .calling-card__bio {
+    transition: padding-top var(--motion-standard) var(--motion-ease-enter);
+  }
+  .calling-card:has(.christmas-gift) .calling-card__social {
+    transition: margin-bottom var(--motion-standard) var(--motion-ease-enter);
+  }
+}
+
 @media (max-width: 640px) {
   .christmas-gift svg { width: 85%; margin: auto; }
   .christmas-note { top: 101%; right: 4%; bottom: auto; }

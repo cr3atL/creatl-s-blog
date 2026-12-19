@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import ArticleHeader from './ArticleHeader';
 import { OrangeMark } from './CallingCardArt';
 import '../styles/pages/article.css';
@@ -75,7 +75,7 @@ export function ArticleReference({ href, reference, children }: { href: string; 
   </span>;
 }
 
-function ReadingProgress() {
+function ReadingProgress({ completed }: { completed: RefObject<boolean> }) {
   const track = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLSpanElement>(null);
 
@@ -95,6 +95,12 @@ function ReadingProgress() {
         bar.setAttribute('aria-valuenow', rounded);
         value.textContent = rounded + '%';
       }
+      if (rounded === '100' && !completed.current) {
+        completed.current = true;
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          bar.dataset.celebrate = '';
+        }
+      }
     }
     function schedule() {
       if (!frame) frame = requestAnimationFrame(update);
@@ -110,9 +116,12 @@ function ReadingProgress() {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };
-  }, []);
+  }, [completed]);
 
-  return <div className="reading-track" role="progressbar" aria-label="阅读进度" ref={track}>
+  return <div className="reading-track" role="progressbar" aria-label="阅读进度" ref={track}
+    onAnimationEnd={event => {
+      if (event.animationName === 'reading-finish') delete event.currentTarget.dataset.celebrate;
+    }}>
     <div className="reading-marker"><span ref={label} /><OrangeMark /></div>
   </div>;
 }
@@ -155,6 +164,7 @@ function MarginalNote({ link, entry }: { link: HTMLAnchorElement; entry: Referen
 
 export default function ArticleReader({ date, children, initialReference, lookup }: ReaderProps) {
   const article = useRef<HTMLElement>(null);
+  const completed = useRef(false);
   const [wide, setWide] = useState(false);
   const [link, select] = useState<HTMLAnchorElement | null>(null);
 
@@ -214,7 +224,7 @@ export default function ArticleReader({ date, children, initialReference, lookup
         {children}
       </InlinePreview.Provider>
     </article>
-    {wide && <ReadingProgress />}
+    {wide && <ReadingProgress completed={completed} />}
     {wide && link && entry && <MarginalNote link={link} entry={entry} />}
   </div>;
 }

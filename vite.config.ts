@@ -30,7 +30,12 @@ export default defineConfig({
   build: {
     rollupOptions: { input: ['index.html', 'wiki/index.html', '404.html'] },
   },
-  server: { port: 5173, strictPort: true },
+  server: {
+    port: 5173,
+    strictPort: true,
+    // Retain Vite's default deny list and keep source artwork off the dev server.
+    fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.private-art/**', 'creatl-character.webp'] },
+  },
   preview: { port: 4173, strictPort: true },
   test: {
     environment: 'jsdom',

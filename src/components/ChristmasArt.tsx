@@ -107,7 +107,7 @@ function ChristmasGift() {
         <g fill="#fff1c0"><circle cx="21" cy="49" r="2"/><circle cx="55" cy="60" r="2"/><circle cx="46" cy="47" r="1.9"/><circle cx="25" cy="61" r="1.9"/></g>
       </svg>
     </button>
-    <div className="christmas-note" id={noteId} role="status" hidden={!open}>{open && greetings[index]}</div>
+    <div className="christmas-note" id={noteId} role="status" hidden={!open}>{greetings[index]}</div>
   </>;
 }
 
@@ -118,9 +118,9 @@ export function ChristmasSticker() {
       <Snowflake transform="translate(25 546) rotate(14) scale(2.7)" />
       <Snowflake transform="translate(469 328) rotate(-12) scale(1.7)" />
       <Snowflake transform="translate(102 893) rotate(4) scale(1.7)" />
-      <g fill="var(--star-color)">
+      <g className="character-sticker__accents" fill="var(--star-color)">
         {['translate(93 300) rotate(-9) scale(2.3)', 'translate(41 709) scale(1.5)', 'translate(556 292) scale(1.15)'].map(transform =>
-          <path key={transform} transform={transform} d="M0-13Q2-1 11 0Q2 2 0 13Q-2 2-11 0Q-2-2 0-13Z"/>
+          <g key={transform}><path transform={transform} d="M0-13Q2-1 11 0Q2 2 0 13Q-2 2-11 0Q-2-2 0-13Z"/></g>
         )}
       </g>
       <CharacterArt />

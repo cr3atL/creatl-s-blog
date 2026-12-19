@@ -65,7 +65,9 @@ test('the regular profile returns in January', () => {
   vi.useFakeTimers({ toFake: ['Date'] }).setSystemTime(new Date(2027, 0, 1));
   const { container } = show();
   expect(screen.queryByRole('button', { name: '拆开圣诞礼物' })).not.toBeInTheDocument();
-  expect(container.querySelector('.character-sticker__figure image')).toBeInTheDocument();
+  const images = container.querySelectorAll('.character-sticker__figure image');
+  expect(images).toHaveLength(1);
+  expect(images[0].getAttribute('href')).toContain('creatl-sticker.webp');
   expect(container.querySelector('.blog-brand .orange-mark g')).not.toBeInTheDocument();
 });
 
