@@ -12,6 +12,7 @@ const Archive = lazy(() => import('./Page/Archive'));
 const Note = lazy(() => import('./Page/Note'));
 const BreakpointArticle = lazy(() => import('./Page/BreakpointArticle'));
 const MuteUpstairsArticle = lazy(() => import('./Page/MuteUpstairsArticle'));
+const RecallExpressArticle = lazy(() => import('./Page/RecallExpressArticle'));
 const About = lazy(() => import('./Page/About'));
 const Randomssiba = lazy(() => import('./Page/Randomssiba'));
 const NotFound = lazy(() => import('./Page/NotFound'));
@@ -52,6 +53,7 @@ function App() {
             <Route path="/article" element={<Article />} />
             <Route path="/article/breakpoint" element={<BreakpointArticle />} />
             <Route path="/article/mute-upstairs" element={<MuteUpstairsArticle />} />
+            <Route path="/article/recall-express" element={<RecallExpressArticle />} />
             <Route path="/article/:slug" element={<Note />} />
             <Route path="/archive" element={<Archive />} />
             <Route path="/tools" element={<Tools />} />
