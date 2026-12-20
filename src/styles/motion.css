@@ -23,6 +23,33 @@
 
 .motion-feedback { animation: site-feedback-enter var(--motion-fast) var(--motion-ease-enter) both; }
 
+.blog-site .motion-previous, .motion-title-layer {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  overflow: clip;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+.motion-previous *, .motion-previous *::before, .motion-previous *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.motion-title-run {
+  position: absolute;
+  top: 0;
+  left: 0;
+  line-height: 1.25;
+  white-space: pre;
+  transform-origin: 0 0;
+}
+.blog-main[data-article-return] :is(.calling-card__name svg, .character-sticker__spark, .character-sticker__lines) {
+  animation: none;
+}
+
 @keyframes site-feedback-enter {
   from { opacity: .4; }
   to { opacity: 1; }

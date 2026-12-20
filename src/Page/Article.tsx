@@ -25,7 +25,7 @@ export default function Article() {
           {articles.map(article => <li key={article.id} className="article-feed__entry" data-motion-section>
             <time dateTime={article.date}>{article.date.replaceAll('-', '.')}</time>
             <div className="article-feed__body">
-              <h2>{article.path ? <Link to={article.path}>{article.title}</Link> : article.title}</h2>
+              <h2>{article.path ? <Link to={article.path}><span data-post-path={article.path}>{article.title}</span></Link> : article.title}</h2>
               <p>{article.summary}</p>
               {!article.path && <span className="article-feed__unfinished">尚未完成，暂无全文</span>}
             </div>

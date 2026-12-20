@@ -61,7 +61,7 @@ export default function Home() {
       </header>
       <ul>{published.slice(0, 2).map(post => <li key={post.id}>
         <Link to={post.path} state={{ from: '/' }}>
-          <span>{post.title}</span><time dateTime={post.date}>{post.date.replaceAll('-', '.')}</time>
+          <span><span data-post-path={post.path}>{post.title}</span></span><time dateTime={post.date}>{post.date.replaceAll('-', '.')}</time>
         </Link>
       </li>)}</ul>
     </section>}

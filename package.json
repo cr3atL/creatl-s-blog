@@ -19,6 +19,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
     "test:watch": "vitest",
+    "export:sticker": "node scripts/export-sticker.mjs",
     "check:layout": "node scripts/check-layout.mjs",
     "check": "npm run typecheck && npm test && npm run build"
   },

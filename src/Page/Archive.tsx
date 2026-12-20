@@ -23,7 +23,8 @@ export default function Archive() {
               <time dateTime={entry.date} className={entries[index - 1]?.date === entry.date ? 'same-day' : undefined}>
                 {entry.date.slice(5).replace('-', '.')}
               </time>
-              <span>{entry.title}</span><small>{isPost ? '文章' : '更新'}</small>
+              <span>{isPost ? <span data-post-path={entry.path}>{entry.title}</span> : entry.title}</span>
+              <small>{isPost ? '文章' : '更新'}</small>
             </>;
             return <li key={entry.id}>{isPost
               ? <Link to={entry.path} state={{ from: '/archive' }}>{row}</Link>

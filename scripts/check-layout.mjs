@@ -76,6 +76,26 @@ async function checkFrame(page, mode, reference) {
   return frame;
 }
 
+async function checkStickyHeader(page) {
+  const result = await page.evaluate(() => {
+    const header = document.querySelector('.blog-header');
+    const link = header.querySelector('nav a');
+    const target = document.querySelector('.article-reader figure');
+    target.scrollIntoView({ block: 'start' });
+    const gap = target.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    const rect = link.getBoundingClientRect();
+    return {
+      gap, scroll: window.scrollY, top: header.getBoundingClientRect().top,
+      reachable: link.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)),
+    };
+  });
+  assert.ok(result.scroll > 0);
+  assert.equal(result.top, 0, 'Navigation left the viewport while scrolling');
+  assert.ok(result.reachable, 'Navigation is covered by the page');
+  assert.ok(result.gap > 0, 'Scroll target is behind the header');
+}
+
 async function checkPages(page) {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -102,6 +122,7 @@ async function checkPages(page) {
       assert.equal(await page.locator('.not-found-page').count(), ['missing-route', 'article/unknown', '404.html'].includes(path) ? 1 : 0);
       const frame = await checkFrame(page, mode, reference);
       reference ??= frame;
+      if (route === 'article/mute-upstairs') await checkStickyHeader(page);
       if (/^(tools|games|songs|randomssiba)/.test(route)) assert.equal(frame.active, '作品');
       if (route.startsWith('wiki/')) assert.equal(frame.active, '文章');
       if (mode === 'light') {
