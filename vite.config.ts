@@ -3,8 +3,10 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { preferenceKey, systemDark } from './src/theme/appearance';
 
+const cloudflarePages = process.env.CF_PAGES === '1';
+
 export default defineConfig({
-  base: '/creatl-s-blog/',
+  base: cloudflarePages ? '/' : '/creatl-s-blog/',
   plugins: [react(), {
     name: 'blog-appearance',
     // Set the palette before first paint on every entry, including the Pages redirect.
@@ -28,7 +30,10 @@ export default defineConfig({
     },
   }],
   build: {
-    rollupOptions: { input: ['index.html', 'wiki/index.html', '404.html'] },
+    // Pages falls back to index.html for client routes only without a root 404.html.
+    rollupOptions: {
+      input: ['index.html', 'wiki/index.html', ...(cloudflarePages ? [] : ['404.html'])],
+    },
   },
   server: {
     port: 5173,

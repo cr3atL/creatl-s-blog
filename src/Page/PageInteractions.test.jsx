@@ -91,7 +91,7 @@ describe('critical page interactions', () => {
     show(<BreakpointArticle />, '/article/breakpoint');
     const links = within(screen.getByRole('article')).getAllByRole('link').filter(a => !a.closest('details'));
     expect(links.some(a => /\.(wikipedia|wikimedia)\.org$/.test(a.hostname))).toBe(false);
-    const references = links.filter(a => a.pathname === '/creatl-s-blog/wiki/');
+    const references = links.filter(a => a.origin === location.origin && a.pathname === import.meta.env.BASE_URL + 'wiki/');
     const mirror = new DOMParser().parseFromString(wikiHtml, 'text/html');
     expect(references).toHaveLength(70);
     expect(new Set(references.map(a => a.hash)).size).toBe(70);

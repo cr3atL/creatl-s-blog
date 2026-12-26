@@ -16,7 +16,10 @@ const components: Components = {
   a({ href, children }) {
     if (href === './index.md') return <ArticleReference href="#article-top" reference="self">{children}</ArticleReference>;
     const reference = href && referenceId(href);
-    if (href && reference) return <ArticleReference href={href} reference={reference}>{children}</ArticleReference>;
+    if (href && reference) {
+      const target = reference.startsWith('site:') ? href : import.meta.env.BASE_URL + 'wiki/#' + reference;
+      return <ArticleReference href={target} reference={reference}>{children}</ArticleReference>;
+    }
     return <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
   },
   p({ node, children }) {
